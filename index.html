@@ -714,26 +714,57 @@
         if (!this.ctx || this.bgmPlaying) return;
         this.bgmPlaying = true;
 
-        // 1. Suara latar AC / dengung ruangan kantor (room tone)
-        const roomBuf = this.createNoiseBuffer(3);
-        const roomSrc = this.ctx.createBufferSource();
-        roomSrc.buffer = roomBuf;
-        roomSrc.loop = true;
+        // 1. Musik latar santai (lo-fi relax electric piano chord progression) - pengganti suara AC
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 349.23]  // G7
+        ];
+        const melodyNotes = [523.25, 587.33, 659.25, 587.33, 493.88, 523.25, 440.00, 392.00];
+        let chordIdx = 0;
 
-        const roomFilter = this.ctx.createBiquadFilter();
-        roomFilter.type = "lowpass";
-        roomFilter.frequency.value = 320;
+        const playRelaxChord = () => {
+          if (!this.bgmPlaying || !this.ctx || !this.bgmGain) return;
+          const now = this.ctx.currentTime;
+          const chord = chords[chordIdx % chords.length];
+          chordIdx++;
 
-        const roomGain = this.ctx.createGain();
-        roomGain.gain.value = 0.22;
+          chord.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
 
-        roomSrc.connect(roomFilter);
-        roomFilter.connect(roomGain);
-        roomGain.connect(this.bgmGain);
-        roomSrc.start();
-        this.roomNoiseNode = roomSrc;
+            gain.gain.setValueAtTime(0.0001, now + i * 0.06);
+            gain.gain.linearRampToValueAtTime(0.048, now + i * 0.06 + 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.75);
 
-        // 2. Penjadwal acak lebih ramai untuk ngetik, klik mouse, ngobrol/diskusi, pantry, notif, kertas, & telepon
+            osc.connect(gain);
+            gain.connect(this.bgmGain);
+            osc.start(now + i * 0.06);
+            osc.stop(now + 2.8);
+          });
+
+          // Not melodi tipis biar makin chill & santai
+          const melFreq = melodyNotes[(chordIdx - 1) % melodyNotes.length];
+          const mOsc = this.ctx.createOscillator();
+          const mGain = this.ctx.createGain();
+          mOsc.type = "triangle";
+          mOsc.frequency.setValueAtTime(melFreq, now + 0.9);
+          mGain.gain.setValueAtTime(0.0001, now + 0.9);
+          mGain.gain.linearRampToValueAtTime(0.032, now + 1.0);
+          mGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+          mOsc.connect(mGain);
+          mGain.connect(this.bgmGain);
+          mOsc.start(now + 0.9);
+          mOsc.stop(now + 2.35);
+        };
+
+        playRelaxChord();
+        this.roomNoiseNode = setInterval(playRelaxChord, 2800);
+
+        // 2. Penjadwal acak suara suasana kantor ringan di latar belakang
         const scheduleEvents = () => {
           if (!this.bgmPlaying || !this.ctx) return;
 
@@ -805,9 +836,7 @@
           this.chatterInterval = null;
         }
         if (this.roomNoiseNode) {
-          try {
-            this.roomNoiseNode.stop();
-          } catch (e) {}
+          clearInterval(this.roomNoiseNode);
           this.roomNoiseNode = null;
         }
       }
@@ -815,17 +844,34 @@
       playJump() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
+
+        // Suara utama: "Boing / Bloop" lucu & lebih kenceng
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(240, now);
+        osc1.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+        osc1.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.32, now + 0.012);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.17);
+
+        // Aksen pop pendek di atas biar makin kocak & gemas
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(520, now + 0.02);
+        osc2.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+        gain2.gain.setValueAtTime(0.16, now + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now + 0.02);
+        osc2.stop(now + 0.12);
       }
 
       playScore() {
