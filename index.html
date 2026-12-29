@@ -2059,6 +2059,92 @@
       resizeCanvas();
       requestAnimationFrame(gameLoop);
     };
+
+    // -------------------------------------------------------------------------
+    // 9. EVENT LISTENER (TOMBOL, KEYBOARD & SENTUHAN LAYAR)
+    // -------------------------------------------------------------------------
+    if (modalStartWorkBtn) {
+      modalStartWorkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+    }
+
+    if (startBtn) {
+      startBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+    }
+
+    if (toggleStoryBtn && storyModal) {
+      toggleStoryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        storyModal.classList.remove("hidden");
+      });
+    }
+
+    if (restartBtn) {
+      restartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (restartBtn.dataset.mode === "continue") {
+          continueGameFromFail();
+        } else {
+          startGame();
+        }
+      });
+    }
+
+    if (resignBtn && resignModal) {
+      resignBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gameOverScreen.classList.add("hidden");
+        resignModal.classList.remove("hidden");
+      });
+    }
+
+    if (closeResignBtn && resignModal) {
+      closeResignBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resignModal.classList.add("hidden");
+        if (storyModal) storyModal.classList.remove("hidden");
+        gameState = "START";
+      });
+    }
+
+    if (victoryRestartBtn) {
+      victoryRestartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isMuted = sfx.toggleMute();
+        soundOnIcon.classList.toggle("hidden", isMuted);
+        soundOffIcon.classList.toggle("hidden", !isMuted);
+      });
+    }
+
+    // Lompat dengan klik / ketuk layar pada canvas
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameState === "PLAYING") {
+        flap();
+      }
+    });
+
+    // Lompat dengan tombol Spasi atau Panah Atas
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        if (gameState === "PLAYING") {
+          flap();
+        }
+      }
+    });
   </script>
 </body>
 </html>
