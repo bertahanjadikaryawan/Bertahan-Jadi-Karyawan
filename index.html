@@ -1098,7 +1098,7 @@
       promoToast.classList.remove("promo-toast-show");
       updateCareerHUD();
 
-      startScreen.classList.add("hidden");
+      if (startScreen) startScreen.classList.add("hidden");
       gameOverScreen.classList.add("hidden");
       if (storyModal) storyModal.classList.add("hidden");
       if (victoryModal) victoryModal.classList.add("hidden");
@@ -1325,7 +1325,7 @@
         particles = [];
         finishLineX = null;
         hud.classList.add("hidden");
-        startScreen.classList.remove("hidden");
+        if (startScreen) startScreen.classList.remove("hidden");
         if (storyModal) storyModal.classList.remove("hidden");
       });
     }
