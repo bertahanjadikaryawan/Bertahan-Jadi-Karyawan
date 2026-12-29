@@ -764,65 +764,26 @@
         playRelaxChord();
         this.roomNoiseNode = setInterval(playRelaxChord, 2800);
 
-        // 2. Penjadwal acak suara suasana kantor ringan di latar belakang
+        // 2. Penjadwal acak suara jernih ringan di latar belakang (tanpa white noise / kresek-kresek)
         const scheduleEvents = () => {
           if (!this.bgmPlaying || !this.ctx) return;
 
           const roll = Math.random();
-          if (roll < 0.20) {
-            // Rentetan ketikan keyboard
-            const keys = 4 + Math.floor(Math.random() * 7);
-            let t = this.ctx.currentTime;
-            for (let i = 0; i < keys; i++) {
-              this.playKeyClick(t);
-              t += 0.06 + Math.random() * 0.11;
-            }
-          } else if (roll < 0.45) {
-            // Orang ngobrol di kejauhan
-            this.playDistantChatter(Math.random() > 0.5 ? -60 : 90, 1.0);
-          } else if (roll < 0.62) {
-            // Diskusi kelompok / meeting kecil
-            this.playGroupDiscussion();
-          } else if (roll < 0.77) {
-            // Denting gelas / cangkir di pantry (lebih sering)
+          if (roll < 0.55) {
+            // Denting gelas / cangkir keramik yang jernih (tanpa noise)
             this.playPantryClink();
-          } else if (roll < 0.89) {
-            // Suara air galon / dispenser (tuang air + blub-blub)
-            this.playWaterCooler();
-          } else if (roll < 0.94) {
-            // Notif chat kantor
+          } else if (roll < 0.85) {
+            // Notif chat kantor pelan
             this.playDistantPing();
-          } else if (roll < 0.97) {
-            // Klik mouse ganda
-            const t = this.ctx.currentTime;
-            this.playMouseClick(t);
-            if (Math.random() > 0.4) this.playMouseClick(t + 0.11);
-          } else if (roll < 0.99) {
-            // Geseran kertas / dokumen
-            this.playPaperRustle();
           } else {
             // Dering telepon kantor jauh
             this.playOfficePhone();
           }
 
-          this.bgmTimer = setTimeout(scheduleEvents, 240 + Math.random() * 420);
+          this.bgmTimer = setTimeout(scheduleEvents, 2600 + Math.random() * 2400);
         };
 
         scheduleEvents();
-        this.chatterInterval = setInterval(() => {
-          if (!this.bgmPlaying) return;
-          if (Math.random() > 0.2) {
-            this.playGroupDiscussion();
-          } else {
-            this.playDistantChatter();
-          }
-          if (Math.random() > 0.45) {
-            this.playPantryClink();
-          }
-          if (Math.random() > 0.65) {
-            this.playWaterCooler();
-          }
-        }, 1100);
       }
 
       stopBGM() {
