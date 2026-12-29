@@ -163,18 +163,7 @@
       </button>
     </div>
 
-    <!-- Pop-up Modal Kemenangan (Berhasil mencapai garis finish 7 menit / Vice President) -->
-    <div id="victoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
-      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
-        <span class="inline-flex items-center gap-1 bg-amber-300 text-slate-900 border-2 border-slate-900 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
-          👑 Tamat • Garis Finish 07:00
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight drop-shadow-[0_4px_0_#0f172a]" style="-webkit-text-stroke: 1.5px #0f172a;">
-          Bertahan Jadi<br />Karyawan
-        </h1>
-      </div>
-
-      <!-- Kartu Memo Orientasi HR (Prolog Cerita Singkat) -->
+    <!-- Kartu Memo Orientasi HR (Prolog Cerita Singkat) -->
       <div id="introStoryCard" class="w-full max-w-sm bg-[#fffdf7] border-2 border-slate-900 rounded-2xl p-3.5 shadow-[0_6px_0_#0f172a] my-2 relative">
         <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-2 mb-2">
           <div class="flex items-center gap-2">
@@ -310,11 +299,11 @@
       </div>
     </div>
 
-    <!-- Pop-up Modal Kemenangan (Berhasil mencapai garis finish 12 menit / Vice President) -->
+    <!-- Pop-up Modal Kemenangan (Berhasil mencapai level Vice President) -->
     <div id="victoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
       <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
         <span class="inline-flex items-center gap-1 bg-amber-300 text-slate-900 border-2 border-slate-900 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
-          👑 Tamat • Garis Finish 12:00
+          👑 Tamat • Vice President
         </span>
 
         <div class="flex items-center justify-center gap-2.5 mb-3">
@@ -327,7 +316,7 @@
 
         <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-500 rounded-2xl p-4 text-center">
           <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
-            "Selamat! Kamu berhasil mencapai level karier tertinggi. Keren, gajimu udah gede banget nih!"
+            "Selamat! Kamu berhasil mencapai level karier tertinggi menjadi Vice President. Keren, gajimu udah gede banget nih!"
           </p>
         </div>
 
@@ -1492,6 +1481,10 @@
       const newLevelIdx = getCareerLevelIndex(survivalSeconds);
       if (newLevelIdx > currentLevelIdx) {
         currentLevelIdx = newLevelIdx;
+        if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
+          triggerVictory();
+          return;
+        }
         showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
       }
       updateCareerHUD();
@@ -1536,6 +1529,10 @@
           const promotedIdx = getCareerLevelIndex(survivalSeconds);
           if (promotedIdx > currentLevelIdx) {
             currentLevelIdx = promotedIdx;
+            if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
+              triggerVictory();
+              return;
+            }
             showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
           } else {
             sfx.playScore();
@@ -1574,6 +1571,10 @@
             const promotedIdx = getCareerLevelIndex(survivalSeconds);
             if (promotedIdx > currentLevelIdx) {
               currentLevelIdx = promotedIdx;
+              if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
+                triggerVictory();
+                return;
+              }
             }
             updateCareerHUD();
             showCustomToast("Selamat kamu jadi Karyawan Tetap!");
