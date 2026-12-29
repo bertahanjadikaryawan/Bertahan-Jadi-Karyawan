@@ -1526,8 +1526,17 @@
       if (finishLineX === null) {
         pipeSpawnTimer -= dt;
         if (pipeSpawnTimer <= 0) {
-          spawnPipe();
-          pipeSpawnTimer = getCurrentSpawnInterval();
+          const newPipeX = width + 20;
+          const coinBlocksPipe = bonusCoins.some(
+            (c) => Math.abs(c.x - (newPipeX + PIPE_WIDTH / 2)) < PIPE_WIDTH / 2 + 115
+          );
+          if (coinBlocksPipe) {
+            // Tunda pipa sebentar agar tidak menimpa koin emas yang baru muncul
+            pipeSpawnTimer = 0.25;
+          } else {
+            spawnPipe();
+            pipeSpawnTimer = getCurrentSpawnInterval();
+          }
         }
         // Spawn Koin Emas Bonus ("THR", "BONUS TAHUNAN", "BISA CUTI") hanya setelah jadi Senior Staff (idx >= 1)
         if (currentLevelIdx >= 1) {
@@ -1535,9 +1544,9 @@
           if (coinSpawnTimer <= 0) {
             const coinSpawnX = width + 40;
             const hasNearbyPipe = pipes.some(
-              (p) => coinSpawnX > p.x - 95 && coinSpawnX < p.x + p.width + 95
+              (p) => coinSpawnX > p.x - 120 && coinSpawnX < p.x + p.width + 120
             );
-            if (hasNearbyPipe) {
+            if (hasNearbyPipe || pipeSpawnTimer < 0.45) {
               // Tunda sebentar agar koin tidak muncul di dekat/menempel pipa
               coinSpawnTimer = 0.35;
             } else {
