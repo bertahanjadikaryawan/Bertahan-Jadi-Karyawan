@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bertahan Jadi Karyawan</title>
+  <!-- Font Google: Plus Jakarta Sans untuk nuansa modern & jelas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* Wadah game responsif */
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 820px;
+      background: #f5efe6;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 520px) and (min-height: 700px) {
+      #game-container {
+        height: 92dvh;
+        border-radius: 24px;
+        border: 4px solid #334155;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Animasi tombol bergaya game */
+    .game-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .game-btn:hover {
+      transform: translateY(-2px);
+    }
+    .game-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #991b1b !important;
+    }
+
+    /* Animasi mengambang untuk judul */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-soft {
+      animation: floatSoft 2.4s ease-in-out infinite;
+    }
+
+    /* Animasi pop-in untuk kartu game over */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Efek flash merah tipis saat nabrak */
+    @keyframes hitFlash {
+      0% { opacity: 0.65; }
+      100% { opacity: 0; }
+    }
+    .hit-flash {
+      animation: hitFlash 0.35s ease-out forwards;
+    }
+
+    /* Animasi banner promosi jabatan */
+    @keyframes promoSlideDown {
+      0% { transform: translate(-50%, -140%) scale(0.85); opacity: 0; }
+      12% { transform: translate(-50%, 0%) scale(1.04); opacity: 1; }
+      18% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      85% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -120%) scale(0.92); opacity: 0; }
+    }
+    .promo-toast-show {
+      animation: promoSlideDown 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kontainer Utama Game -->
+  <div id="game-container">
+    <!-- Canvas Permainan -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Overlay Flash saat tabrakan -->
+    <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-red-500 opacity-0 z-20"></div>
+
+    <!-- Banner Toast Promosi Jabatan -->
+    <div id="promoToast" class="hidden pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-sm">
+      <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-3 border-slate-900 rounded-2xl px-4 py-3 shadow-[0_8px_0_#0f172a] text-center">
+        <div class="text-[11px] font-black uppercase tracking-widest text-amber-900">🎉 PROMOSI JABATAN! 🎉</div>
+        <div id="promoToastText" class="text-base sm:text-lg font-black text-slate-900 leading-tight mt-0.5">
+          Sekarang kamu jadi Anak Baru!
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD Atas (Muncul saat bermain) -->
+    <div id="hud" class="hidden pointer-events-none absolute top-0 left-0 right-0 z-10 p-3 sm:p-4 flex items-start justify-between gap-2">
+      <div class="flex flex-col gap-1.5 min-w-0 flex-1 max-w-[270px]">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="bg-slate-900/90 text-white border-2 border-slate-700 rounded-xl px-2.5 py-1 flex items-center gap-1.5 shadow-md">
+            <span class="text-xs">⏱️</span>
+            <span id="timerDisplay" class="text-sm font-black tabular-nums">00:00</span>
+          </div>
+          <div id="fastBadge" class="hidden bg-purple-600 text-white border-2 border-slate-900 rounded-xl px-2 py-1 text-[10px] font-black uppercase shadow-sm">
+            ⚡ 60x
+          </div>
+          <div class="bg-amber-400 text-slate-900 border-2 border-slate-900 rounded-xl px-2.5 py-1 text-xs font-black tabular-nums shadow-sm">
+            ⭐ <span id="scoreDisplay">0</span>
+          </div>
+        </div>
+        <div class="bg-white/95 border-2 border-slate-900 rounded-xl px-2.5 py-1.5 shadow-md">
+          <div class="flex items-center justify-between gap-2 text-[10px] font-black text-slate-800">
+            <span id="hudCareerBadge" class="truncate">💼 Staff</span>
+            <span id="hudNextLevelTime" class="text-slate-500 shrink-0 hidden"></span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1 border border-slate-300">
+            <div id="careerProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Mute Suara -->
+      <button id="muteBtn" type="button" class="pointer-events-auto bg-white/90 hover:bg-white border-2 border-slate-900 rounded-xl p-2 shadow-md cursor-pointer shrink-0" aria-label="Toggle suara">
+        <span id="soundOnIcon" class="text-base leading-none block">🔊</span>
+        <span id="soundOffIcon" class="text-base leading-none hidden">🔇</span>
+      </button>
+    </div>
+
+    <!-- Layar Start Screen / Prolog Orientasi HR -->
+    <div id="startScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 bg-slate-900/20 backdrop-blur-[1px] overflow-y-auto">
+      <div class="text-center mt-1 float-soft w-full max-w-sm">
+        <span class="inline-block bg-amber-400 text-slate-900 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full border-2 border-slate-900 shadow-sm mb-1.5">
+          Game Kantor Edisi Lembur
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight drop-shadow-[0_4px_0_#0f172a]" style="-webkit-text-stroke: 1.5px #0f172a;">
+          Bertahan Jadi<br />Karyawan
+        </h1>
+      </div>
+
+      <!-- Kartu Memo Orientasi HR (Prolog Cerita Singkat) -->
+      <div id="introStoryCard" class="w-full max-w-sm bg-[#fffdf7] border-2 border-slate-900 rounded-2xl p-3.5 shadow-[0_6px_0_#0f172a] my-2 relative">
+        <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-base">🪪</span>
+            <div class="leading-tight">
+              <div class="text-[10px] font-black uppercase tracking-wider text-blue-700">Memo Orientasi HR</div>
+              <div class="text-xs font-extrabold text-slate-900">Hari Pertama Kerja</div>
+            </div>
+          </div>
+          <span class="bg-emerald-100 text-emerald-800 border border-emerald-500 text-[9px] font-black uppercase px-2 py-0.5 rounded-full -rotate-3">
+            ✓ Lulus Training
+          </span>
+        </div>
+        <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed">
+          Selamat! Kamu telah lulus dari <strong>Training Orientasi HR</strong> dan sekarang menjadi karyawan baru. Hari ini adalah hari pertamamu resmi bekerja sebagai <strong class="text-slate-900 bg-amber-200 px-1 rounded">Staff</strong>. Tugasmu cuma satu: bertahan dari drama kantor, hindari rintangan, dan naik jabatan setinggi-tingginya!
+        </p>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 w-full max-w-xs mb-1">
+        <div class="bg-white/90 border-2 border-slate-800 rounded-2xl px-4 py-2 text-center shadow-md w-full">
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rekor Bertahan &amp; Karier</div>
+          <div class="text-lg font-black text-amber-600 tabular-nums">🏆 <span id="startHighTime">00:00</span> <span class="text-slate-400 font-bold text-sm">•</span> <span id="startHighLevel" class="text-slate-900 text-sm">Staff</span></div>
+        </div>
+
+        <button id="startBtn" class="game-btn w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#7f1d1d] tracking-wide cursor-pointer">
+          🚀 Mulai Hari Pertama
+        </button>
+
+        <div class="flex items-center justify-between w-full gap-2">
+          <!-- Toggle opsional Mode Cepat (Uji Coba 60x) -->
+          <label class="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white border border-slate-400 rounded-xl px-2.5 py-1.5 cursor-pointer shadow-sm transition flex-1 min-w-0">
+            <input type="checkbox" id="fastModeToggle" class="w-3.5 h-3.5 accent-purple-600 rounded cursor-pointer shrink-0" />
+            <span class="text-[10px] font-extrabold text-slate-700 truncate">Mode Cepat 60x</span>
+          </label>
+          <button id="toggleStoryBtn" type="button" class="bg-white/85 hover:bg-white border border-slate-400 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-blue-700 cursor-pointer shadow-sm transition whitespace-nowrap">
+            📖 Baca Ulang Cerita
+          </button>
+        </div>
+
+        <div class="text-[11px] font-bold text-slate-800 bg-white/80 px-3 py-1.5 rounded-xl border border-slate-300 text-center w-full">
+          Tekan <span class="bg-slate-800 text-white px-1.5 py-0.5 rounded font-black text-[10px]">SPASI</span> / <span class="bg-slate-800 text-white px-1.5 py-0.5 rounded font-black text-[10px]">↑</span> atau <span class="underline">Ketuk Layar</span> untuk lompat
+        </div>
+      </div>
+    </div>
+
+    <!-- Pop-up Modal Cerita Singkat Awal (Orientasi HR) -->
+    <div id="storyModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/70 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
+        <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border-2 border-emerald-500 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
+          ✓ Lulus Training HR
+        </span>
+
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-11 h-11 rounded-2xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-sm">🪪</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-blue-700">Memo Orientasi HR</div>
+            <h2 class="text-xl font-black text-slate-900">Hari Pertama Kerja!</h2>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/80 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 text-left">
+          <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed">
+            Selamat! Kamu telah lulus dari <strong>Training Orientasi HR</strong> dan sekarang menjadi karyawan baru.
+          </p>
+          <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed mt-2">
+            Hari ini kamu resmi mulai bekerja sebagai <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">Staff</strong> di kantor yang penuh rintangan! Hindari drama kantor, bertahan selama mungkin, dan naik jabatan setinggi-tingginya.
+          </p>
+        </div>
+
+        <button id="modalStartWorkBtn" type="button" class="game-btn mt-4 w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#7f1d1d] tracking-wide cursor-pointer">
+          🚀 Mulai Kerja
+        </button>
+
+        <label class="mt-3 inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl px-3 py-1.5 cursor-pointer transition w-full">
+          <input type="checkbox" id="modalFastModeToggle" class="w-3.5 h-3.5 accent-purple-600 rounded cursor-pointer shrink-0" />
+          <span class="text-[11px] font-extrabold text-slate-700">Mode Cepat (Uji Coba 60x)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Layar Game Over -->
+    <div id="gameOverScreen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-5 bg-slate-950/60 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf9] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <h2 class="text-2xl font-black text-slate-900 leading-tight">
+          Kamu Gugur di Kantor!
+        </h2>
+
+        <!-- Nama rintangan penyebab kalah -->
+        <div class="mt-3 bg-slate-100 border-2 border-slate-800 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kalah karena:</div>
+          <div id="hitObstacleText" class="text-lg sm:text-xl font-black text-red-600 leading-snug mt-0.5 break-words">
+            REVISI
+          </div>
+          <p id="hitObstacleQuote" class="text-xs font-semibold text-slate-600 italic mt-1.5">
+            "Baru juga mau pulang, eh disuruh revisi dari awal!"
+          </p>
+        </div>
+
+        <!-- Ringkasan Waktu & Level Karier -->
+        <div class="grid grid-cols-1 gap-2.5 mt-3.5">
+          <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl py-2 px-2">
+            <div class="text-[10px] font-extrabold uppercase text-amber-700">Waktu Bertahan</div>
+            <div id="finalTime" class="text-xl font-black text-slate-900 tabular-nums">00:00</div>
+            <div id="finalLevel" class="text-[10px] font-extrabold text-amber-800 mt-0.5 truncate">Staff</div>
+          </div>
+        </div>
+
+        <button id="restartBtn" class="game-btn mt-3.5 w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#7f1d1d] cursor-pointer">
+          💼 Ayo Kerja Lagi!
+        </button>
+
+        <button id="resignBtn" type="button" class="game-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-base py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          👋 Resign Aja Deh!
+        </button>
+      </div>
+    </div>
+
+    <!-- Pop-up Modal Surat Cinta Dari HR (Saat pilih Resign) -->
+    <div id="resignModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-11 h-11 rounded-2xl bg-pink-100 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-sm">💌</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-pink-700">Paklaring &amp; Pesan Perpisahan</div>
+            <h2 class="text-xl font-black text-slate-900">Surat Cinta Dari HR</h2>
+          </div>
+        </div>
+
+        <div class="bg-pink-50/80 border-2 border-dashed border-pink-400 rounded-2xl p-4 text-center">
+          <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
+            "Semoga sukses di tempat barumu ya. See u on top!"
+          </p>
+        </div>
+
+        <button id="closeResignBtn" type="button" class="game-btn mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-base py-3 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#334155] cursor-pointer">
+          🏠 Kembali ke Awal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * BERTAHAN JADI KARYAWAN - Flappy Bird Kantor Indonesia
+     * =========================================================================
+     * Berisi seluruh logika game, grafis 2D Canvas, background kantor parallax,
+     * 24 rintangan khas kantor, sistem suara Web Audio API, dan penyimpanan rekor.
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. KONFIGURASI & DAFTAR 30 RINTANGAN KANTOR
+    // -------------------------------------------------------------------------
+    const OBSTACLES_DATA = [
+      // Kategori: Kerja & Bos (Merah / Oranye)
+      { label: "REVISI LAPORAN", cat: "kerja", color: "#dc2626", dark: "#991b1b", light: "#fee2e2", quote: "Klien bilang: 'Bikin kayak tadi, tapi beda banget ya!'" },
+      { label: "BIKIN LAPORAN BULANAN", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Data sebulan penuh baru dicari di hari terakhir!" },
+      { label: "BIKIN LAPORAN MINGGUAN", cat: "kerja", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Perasaan baru kemarin Jumat, eh sudah bikin laporan lagi." },
+      { label: "DEADLINE", cat: "kerja", color: "#ea580c", dark: "#9a3412", light: "#ffedd5", quote: "Jam 4 sore baru dikasih tugas, dikumpul jam 5!" },
+      { label: "LEMBUR", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Yang dibayar cuma ucapan 'Terima kasih atas kerja kerasnya'." },
+      { label: "MEETING", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Padahal isinya cukup dikirim lewat satu chat singkat." },
+      { label: "CUTI DI-REJECT BOS", cat: "bos", color: "#991b1b", dark: "#450a0a", light: "#fee2e2", quote: "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'" },
+      { label: "DITEGUR BOS", cat: "bos", color: "#be123c", dark: "#881337", light: "#ffe4e6", quote: "Jantung langsung berasa mau pindah ke dengkul." },
+      { label: "DIPANGGIL KE RUANG MEETING", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua." },
+      { label: "DIPANGGIL BOS", cat: "bos", color: "#dc2626", dark: "#7f1d1d", light: "#fee2e2", quote: "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'" },
+
+      // Kategori: Kecelakaan & Drama Kantor (Biru / Teal)
+      { label: "MINUMAN JATOH", cat: "sial", color: "#0284c7", dark: "#075985", light: "#e0f2fe", quote: "Es kopi susu kesayangan tumpah tepat di atas keyboard." },
+      { label: "AC BOCOR", cat: "sial", color: "#0891b2", dark: "#155e75", light: "#cffafe", quote: "Kerja sambil sensasi air terjun tepat di atas meja." },
+      { label: "KEPELESET DI TANGGA", cat: "sial", color: "#0d9488", dark: "#115e59", light: "#ccfbf1", quote: "Yang sakit badannya dikit, yang malu seumur hidup." },
+      { label: "MULES", cat: "sial", color: "#4f46e5", dark: "#312e81", light: "#e0e7ff", quote: "Selalu menyerang di momen paling tidak tepat: saat presentasi." },
+      { label: "LAPTOP NGEHANG", cat: "sial", color: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", quote: "Not Responding saat file laporan belum di-Ctrl+S!" },
+      { label: "PULPEN ILANG", cat: "sial", color: "#0369a1", dark: "#0c4a6e", light: "#e0f2fe", quote: "Padahal baru ditaruh di meja sedetik yang lalu." },
+      { label: "KEYBOARD RUSAK", cat: "sial", color: "#334155", dark: "#0f172a", light: "#f1f5f9", quote: "Tombol Enter mendadak nggak mau diajak kerja sama." },
+      { label: "MOUSE RUSAK", cat: "sial", color: "#475569", dark: "#1e293b", light: "#f1f5f9", quote: "Mau klik satu kali, malah double click nutup semua tab." },
+
+      // Kategori: Godaan & Distraksi (Hijau / Ungu / Pink)
+      { label: "DIAJAK NONGKRONG", cat: "godaan", color: "#7c3aed", dark: "#4c1d95", light: "#ede9fe", quote: "Katanya 'cuma sebentar ngopi', pulangnya tengah malam." },
+      { label: "SEBAT", cat: "godaan", color: "#64748b", dark: "#334155", light: "#f1f5f9", quote: "Niatnya 5 menit cari inspirasi, eh malah ngobrol sejam." },
+      { label: "JAJAN KE KANTIN", cat: "godaan", color: "#16a34a", dark: "#166534", light: "#dcfce7", quote: "Dari niat beli gorengan sebiji, berubah jadi makan besar." },
+      { label: "BELI KOPI", cat: "godaan", color: "#a16207", dark: "#713f12", light: "#fef9c3", quote: "Kerjaan nggak jalan sebelum es kopi susu mendarat di meja." },
+      { label: "NITIP JAJANAN", cat: "godaan", color: "#0d9488", dark: "#115e59", light: "#ccfbf1", quote: "Satu orang yang ke kantin, satu divisi ikutan titip." },
+      { label: "NGEGOSIP", cat: "godaan", color: "#db2777", dark: "#831843", light: "#fce7f3", quote: "Info A1 di pantry selalu lebih cepat dari email pengumuman." },
+      { label: "BENGONG", cat: "godaan", color: "#059669", dark: "#064e3b", light: "#d1fae5", quote: "Menatap layar kosong sambil memikirkan makna hidup." },
+      { label: "BALESIN WHATSAPP", cat: "godaan", color: "#22c55e", dark: "#15803d", light: "#dcfce7", quote: "Niat balas chat kerjaan, malah keasikan di grup keluarga." },
+      { label: "MAIN INSTAGRAM", cat: "godaan", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Cuma mau cek 1 story, tiba-tiba sudah 2 jam berlalu." },
+      { label: "MAIN TIKTOK", cat: "godaan", color: "#9333ea", dark: "#581c87", light: "#f3e8ff", quote: "FYP terlalu seru, kerjaan langsung terlupakan!" },
+      { label: "CHECKOUT SHOPEE", cat: "godaan", color: "#f97316", dark: "#9a3412", light: "#ffedd5", quote: "Gaji belum turun, tapi promo tanggal kembar sudah manggil!" },
+      { label: "DENGERIN LAGU", cat: "godaan", color: "#8b5cf6", dark: "#5b21b6", light: "#ede9fe", quote: "Keasikan karaoke dalam hati, nggak dengar pas dipanggil bos." }
+    ];
+
+    const CAT_BADGES = {
+      kerja:  { text: "🚨 TEKANAN KERJA", bg: "#dc2626", fg: "#ffffff" },
+      bos:    { text: "👔 SP 1 DARI BOS", bg: "#991b1b", fg: "#ffffff" },
+      sial:   { text: "💦 DRAMA KANTOR",  bg: "#0284c7", fg: "#ffffff" },
+      godaan: { text: "✨ KENA GODAAN!",  bg: "#7c3aed", fg: "#ffffff" }
+    };
+
+    // Daftar Level Karier berdasarkan waktu bertahan hidup (dalam detik)
+    const CAREER_LEVELS = [
+      { minSec: 0,    name: "Staff",              icon: "💼" },
+      { minSec: 180,  name: "Staff",              icon: "💼" }, // 3 menit
+      { minSec: 600,  name: "Senior Staff",       icon: "💻" }, // 10 menit
+      { minSec: 1200, name: "Supervisor",         icon: "📋" }, // 20 menit
+      { minSec: 1800, name: "Manager",            icon: "📊" }, // 30 menit
+      { minSec: 2400, name: "General Manager",    icon: "🏢" }, // 40 menit
+      { minSec: 3000, name: "Vice President",     icon: "👑" }  // 50 menit
+    ];
+
+    function formatTimeMMSS(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getCareerLevelIndex(totalSeconds) {
+      let idx = 0;
+      for (let i = 0; i < CAREER_LEVELS.length; i++) {
+        if (totalSeconds >= CAREER_LEVELS[i].minSec) {
+          idx = i;
+        }
+      }
+      return idx;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. SISTEM SUARA RETRO (Web Audio API - Tanpa File Eksternal)
+    // -------------------------------------------------------------------------
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmPlaying = false;
+        this.bgmGain = null;
+        this.roomNoiseNode = null;
+        this.chatterInterval = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.ctx && !this.bgmGain) {
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = this.muted ? 0 : 0.75;
+          this.bgmGain.connect(this.ctx.destination);
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.bgmGain && this.ctx) {
+          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.75, this.ctx.currentTime, 0.08);
+        }
+        return this.muted;
+      }
+
+      // Membuat buffer white noise pendek untuk simulasi suara kantor
+      createNoiseBuffer(durationSec = 2) {
+        const sampleRate = this.ctx.sampleRate;
+        const buffer = this.ctx.createBuffer(1, sampleRate * durationSec, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      // Efek suara 1 tombol keyboard
+      playKeyClick(when) {
+        if (!this.ctx || !this.bgmGain) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(0.04);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1800 + Math.random() * 1400;
+        filter.Q.value = 2.5;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.linearRampToValueAtTime(0.11 + Math.random() * 0.06, when + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.035);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(when);
+        src.stop(when + 0.04);
+      }
+
+      // Efek gumaman orang ngobrol di kejauhan
+      playDistantChatter(pitchShift = 0, volumeBoost = 1) {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        const syllables = 4 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < syllables; i++) {
+          const t = now + i * (0.12 + Math.random() * 0.08);
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.createNoiseBuffer(0.22);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(Math.max(180, 290 + pitchShift + Math.random() * 480), t);
+          filter.Q.value = 3.8;
+
+          const gain = this.ctx.createGain();
+          const peak = (0.095 + Math.random() * 0.055) * volumeBoost;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(peak, t + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+          src.start(t);
+          src.stop(t + 0.2);
+        }
+      }
+
+      // Efek diskusi kelompok (2-3 orang saling sahut-menyahut)
+      playGroupDiscussion() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const speakers = 2 + (Math.random() > 0.45 ? 1 : 0);
+        for (let s = 0; s < speakers; s++) {
+          const delayMs = s * (160 + Math.random() * 220);
+          const pitchShift = s === 0 ? -90 : (s === 1 ? 140 : 40);
+          setTimeout(() => {
+            if (this.bgmPlaying) {
+              this.playDistantChatter(pitchShift, 1.05);
+            }
+          }, delayMs);
+        }
+      }
+
+      // Efek notifikasi chat kantor pelan di kejauhan
+      playDistantPing() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.08);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.bgmGain);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      // Efek denting sendok / cangkir keramik di pantry
+      playPantryClink() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        const hits = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < hits; i++) {
+          const t = now + i * (0.09 + Math.random() * 0.08);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(2200 + Math.random() * 1100, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.065 + Math.random() * 0.03, t + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(t);
+          osc.stop(t + 0.17);
+        }
+      }
+
+      // Efek suara air galon / dispenser (tuang air + blub-blub)
+      playWaterCooler() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+
+        // 1. Aliran air mengalir ke gelas
+        const pourDur = 0.55 + Math.random() * 0.35;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(pourDur);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + pourDur);
+        filter.Q.value = 1.6;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + pourDur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(now);
+        src.stop(now + pourDur);
+
+        // 2. Bunyi gelembung galon (blub-blub)
+        const glugs = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < glugs; i++) {
+          const t = now + 0.15 + i * 0.22;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(280 + Math.random() * 60, t);
+          osc.frequency.exponentialRampToValueAtTime(520 + Math.random() * 90, t + 0.09);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.08, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+          osc.connect(g);
+          g.connect(this.bgmGain);
+          osc.start(t);
+          osc.stop(t + 0.12);
+        }
+      }
+
+      // Efek suara klik mouse
+      playMouseClick(when) {
+        if (!this.ctx || !this.bgmGain) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(0.02);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 2400;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.linearRampToValueAtTime(0.09, when + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.018);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(when);
+        src.stop(when + 0.02);
+      }
+
+      // Efek suara kertas dibalik / dokumen digeser
+      playPaperRustle() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(0.28);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(2800, now + 0.25);
+        filter.Q.value = 1.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(now);
+        src.stop(now + 0.28);
+      }
+
+      // Efek dering telepon kantor pelan di kejauhan
+      playOfficePhone() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        for (let r = 0; r < 2; r++) {
+          const t = now + r * 0.28;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1250, t);
+          osc.frequency.setValueAtTime(1050, t + 0.08);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.035, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        }
+      }
+
+      startBGM() {
+        this.init();
+        if (!this.ctx || this.bgmPlaying) return;
+        this.bgmPlaying = true;
+
+        // 1. Suara latar AC / dengung ruangan kantor (room tone)
+        const roomBuf = this.createNoiseBuffer(3);
+        const roomSrc = this.ctx.createBufferSource();
+        roomSrc.buffer = roomBuf;
+        roomSrc.loop = true;
+
+        const roomFilter = this.ctx.createBiquadFilter();
+        roomFilter.type = "lowpass";
+        roomFilter.frequency.value = 320;
+
+        const roomGain = this.ctx.createGain();
+        roomGain.gain.value = 0.22;
+
+        roomSrc.connect(roomFilter);
+        roomFilter.connect(roomGain);
+        roomGain.connect(this.bgmGain);
+        roomSrc.start();
+        this.roomNoiseNode = roomSrc;
+
+        // 2. Penjadwal acak lebih ramai untuk ngetik, klik mouse, ngobrol/diskusi, pantry, notif, kertas, & telepon
+        const scheduleEvents = () => {
+          if (!this.bgmPlaying || !this.ctx) return;
+
+          const roll = Math.random();
+          if (roll < 0.20) {
+            // Rentetan ketikan keyboard
+            const keys = 4 + Math.floor(Math.random() * 7);
+            let t = this.ctx.currentTime;
+            for (let i = 0; i < keys; i++) {
+              this.playKeyClick(t);
+              t += 0.06 + Math.random() * 0.11;
+            }
+          } else if (roll < 0.45) {
+            // Orang ngobrol di kejauhan
+            this.playDistantChatter(Math.random() > 0.5 ? -60 : 90, 1.0);
+          } else if (roll < 0.62) {
+            // Diskusi kelompok / meeting kecil
+            this.playGroupDiscussion();
+          } else if (roll < 0.77) {
+            // Denting gelas / cangkir di pantry (lebih sering)
+            this.playPantryClink();
+          } else if (roll < 0.89) {
+            // Suara air galon / dispenser (tuang air + blub-blub)
+            this.playWaterCooler();
+          } else if (roll < 0.94) {
+            // Notif chat kantor
+            this.playDistantPing();
+          } else if (roll < 0.97) {
+            // Klik mouse ganda
+            const t = this.ctx.currentTime;
+            this.playMouseClick(t);
+            if (Math.random() > 0.4) this.playMouseClick(t + 0.11);
+          } else if (roll < 0.99) {
+            // Geseran kertas / dokumen
+            this.playPaperRustle();
+          } else {
+            // Dering telepon kantor jauh
+            this.playOfficePhone();
+          }
+
+          this.bgmTimer = setTimeout(scheduleEvents, 240 + Math.random() * 420);
+        };
+
+        scheduleEvents();
+        this.chatterInterval = setInterval(() => {
+          if (!this.bgmPlaying) return;
+          if (Math.random() > 0.2) {
+            this.playGroupDiscussion();
+          } else {
+            this.playDistantChatter();
+          }
+          if (Math.random() > 0.45) {
+            this.playPantryClink();
+          }
+          if (Math.random() > 0.65) {
+            this.playWaterCooler();
+          }
+        }, 1100);
+      }
+
+      stopBGM() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) {
+          clearTimeout(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        if (this.chatterInterval) {
+          clearInterval(this.chatterInterval);
+          this.chatterInterval = null;
+        }
+        if (this.roomNoiseNode) {
+          try {
+            this.roomNoiseNode.stop();
+          } catch (e) {}
+          this.roomNoiseNode = null;
+        }
+      }
+
+      playJump() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      playScore() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [587.33, 880]; // D5 -> A5
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.18);
+        });
+      }
+
+      playCrash() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Suara jatuh / sedih ala "sad trombone" kantor
+        const freqs = [240, 210, 175, 130];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          osc.frequency.linearRampToValueAtTime(f - 25, now + i * 0.08 + 0.08);
+          gain.gain.setValueAtTime(0.09, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.12);
+        });
+      }
+
+      playLevelUp() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Fanfare naik jabatan retro (C5 -> E5 -> G5 -> C6)
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          const start = now + i * 0.09;
+          osc.frequency.setValueAtTime(f, start);
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + (i === freqs.length - 1 ? 0.35 : 0.12));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + (i === freqs.length - 1 ? 0.36 : 0.13));
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // -------------------------------------------------------------------------
+    // 3. ELEMEN DOM & VARIABEL GAME
+    // -------------------------------------------------------------------------
+    const container = document.getElementById("game-container");
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const hud = document.getElementById("hud");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const fastBadge = document.getElementById("fastBadge");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const hudCareerBadge = document.getElementById("hudCareerBadge");
+    const hudNextLevelTime = document.getElementById("hudNextLevelTime");
+    const careerProgressBar = document.getElementById("careerProgressBar");
+    const promoToast = document.getElementById("promoToast");
+    const promoToastText = document.getElementById("promoToastText");
+
+    const startScreen = document.getElementById("startScreen");
+    const startHighTime = document.getElementById("startHighTime");
+    const startHighLevel = document.getElementById("startHighLevel");
+    const fastModeToggle = document.getElementById("fastModeToggle");
+    const startBtn = document.getElementById("startBtn");
+    const introStoryCard = document.getElementById("introStoryCard");
+    const toggleStoryBtn = document.getElementById("toggleStoryBtn");
+    const storyModal = document.getElementById("storyModal");
+    const modalStartWorkBtn = document.getElementById("modalStartWorkBtn");
+    const modalFastModeToggle = document.getElementById("modalFastModeToggle");
+    const causeBadge = document.getElementById("causeBadge");
+    const hitObstacleText = document.getElementById("hitObstacleText");
+    const hitObstacleQuote = document.getElementById("hitObstacleQuote");
+    const finalTime = document.getElementById("finalTime");
+    const finalLevel = document.getElementById("finalLevel");
+    const restartBtn = document.getElementById("restartBtn");
+    const resignBtn = document.getElementById("resignBtn");
+    const resignModal = document.getElementById("resignModal");
+    const closeResignBtn = document.getElementById("closeResignBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const soundOnIcon = document.getElementById("soundOnIcon");
+    const soundOffIcon = document.getElementById("soundOffIcon");
+    const flashOverlay = document.getElementById("flashOverlay");
+
+    // Kunci penyimpanan rekor
+    const HIGH_SCORE_KEY = "bertahan_karyawan_highscore_v1";
+    const BEST_TIME_KEY = "bertahan_karyawan_besttime_v1";
+    const BEST_LEVEL_IDX_KEY = "bertahan_karyawan_bestlevel_v1";
+
+    let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || "0", 10);
+    if (isNaN(highScore)) highScore = 0;
+
+    let bestTimeSec = parseFloat(localStorage.getItem(BEST_TIME_KEY) || "0");
+    if (isNaN(bestTimeSec)) bestTimeSec = 0;
+
+    let bestLevelIdx = parseInt(localStorage.getItem(BEST_LEVEL_IDX_KEY) || "0", 10);
+    if (isNaN(bestLevelIdx) || bestLevelIdx < 0) bestLevelIdx = 0;
+    if (bestLevelIdx >= CAREER_LEVELS.length) bestLevelIdx = CAREER_LEVELS.length - 1;
+
+    function syncHighScoreUI() {
+      startHighTime.textContent = formatTimeMMSS(bestTimeSec);
+      startHighLevel.textContent = CAREER_LEVELS[bestLevelIdx].name;
+    }
+    syncHighScoreUI();
+
+    // State permainan
+    let gameState = "START"; // "START" | "PLAYING" | "GAMEOVER"
+    let width = 420;
+    let height = 700;
+    let dpr = 1;
+    let score = 0;
+    let survivalSeconds = 0;
+    let currentLevelIdx = 0;
+    let isFastMode = false;
+    let frameCount = 0;
+    let lastTime = 0;
+
+    // Lantai kantor
+    const GROUND_HEIGHT = 68;
+
+    // Parallax offset
+    let bgScrollFar = 0;
+    let bgScrollMid = 0;
+    let groundScroll = 0;
+
+    // Antrean acak rintangan (supaya semua 24 rintangan muncul merata sebelum diulang)
+    let obstacleDeck = [];
+    function getNextObstacleData() {
+      if (obstacleDeck.length === 0) {
+        obstacleDeck = [...OBSTACLES_DATA];
+        // Fisher-Yates shuffle
+        for (let i = obstacleDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [obstacleDeck[i], obstacleDeck[j]] = [obstacleDeck[j], obstacleDeck[i]];
+        }
+      }
+      return obstacleDeck.pop();
+    }
+
+    // Karakter Karyawan
+    const player = {
+      x: 100,
+      y: 280,
+      radius: 19,
+      vy: 0,
+      gravity: 1180,     // px/s^2
+      flapPower: -375,   // px/s
+      rotation: 0,
+      tieWave: 0,
+      blinkTimer: 0,
+      isBlinking: false,
+      sweatDrops: []
+    };
+
+    // Array rintangan aktif & partikel
+    let pipes = [];
+    let particles = [];
+    let pipeSpawnTimer = 0;
+
+    // Parameter kesulitan yang seimbang & seru
+    const PIPE_WIDTH = 92;
+    const PIPE_SPEED = 162;      // px/s
+    const PIPE_SPAWN_INTERVAL = 2.05; // detik
+    const PIPE_GAP_DEFAULT = 178; // celah nyaman untuk bermain
+
+    // -------------------------------------------------------------------------
+    // 4. RESPONSIVE CANVAS RESIZING
+    // -------------------------------------------------------------------------
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      player.x = Math.max(76, Math.min(115, width * 0.25));
+      if (gameState === "START") {
+        player.y = height * 0.48;
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    // -------------------------------------------------------------------------
+    // 5. KONTROL & AKSI PEMAIN
+    // -------------------------------------------------------------------------
+    function spawnFlapParticles() {
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x: player.x - 16,
+          y: player.y + 8 + (Math.random() * 10 - 5),
+          vx: -60 - Math.random() * 60,
+          vy: (Math.random() - 0.5) * 80,
+          life: 0.4 + Math.random() * 0.25,
+          maxLife: 0.65,
+          size: 3 + Math.random() * 4,
+          color: Math.random() > 0.5 ? "#ffffff" : "#cbd5e1"
+        });
+      }
+    }
+
+    function spawnCrashParticles() {
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16;
+        const speed = 70 + Math.random() * 140;
+        particles.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          life: 0.6 + Math.random() * 0.4,
+          maxLife: 1.0,
+          size: 4 + Math.random() * 5,
+          color: i % 3 === 0 ? "#ef4444" : (i % 3 === 1 ? "#f59e0b" : "#ffffff")
+        });
+      }
+    }
+
+    function flap() {
+      sfx.init();
+      if (gameState !== "PLAYING") return;
+
+      player.vy = player.flapPower;
+      player.tieWave = 1.0;
+      sfx.playJump();
+      spawnFlapParticles();
+    }
+
+    function startGame() {
+      sfx.init();
+      gameState = "PLAYING";
+      score = 0;
+      survivalSeconds = 0;
+      currentLevelIdx = 0;
+      isFastMode = fastModeToggle.checked;
+      pipes = [];
+      particles = [];
+      pipeSpawnTimer = 0.7; // rintangan pertama cepat muncul tapi beri waktu siap-siap
+
+      player.y = height * 0.42;
+      player.vy = player.flapPower * 0.75;
+      player.rotation = -0.25;
+      player.tieWave = 1.0;
+
+      scoreDisplay.textContent = "0";
+      fastBadge.classList.toggle("hidden", !isFastMode);
+      promoToast.classList.add("hidden");
+      promoToast.classList.remove("promo-toast-show");
+      updateCareerHUD();
+
+      startScreen.classList.add("hidden");
+      gameOverScreen.classList.add("hidden");
+      if (storyModal) storyModal.classList.add("hidden");
+      hud.classList.remove("hidden");
+
+      sfx.startBGM();
+      sfx.playJump();
+    }
+
+    function updateCareerHUD() {
+      timerDisplay.textContent = formatTimeMMSS(survivalSeconds);
+      const lvl = CAREER_LEVELS[currentLevelIdx];
+      hudCareerBadge.textContent = `${lvl.icon} ${lvl.name}`;
+
+      if (currentLevelIdx < CAREER_LEVELS.length - 1) {
+        const nextLvl = CAREER_LEVELS[currentLevelIdx + 1];
+        const span = nextLvl.minSec - lvl.minSec;
+        const progress = Math.max(0, Math.min(100, ((survivalSeconds - lvl.minSec) / span) * 100));
+        careerProgressBar.style.width = `${progress.toFixed(1)}%`;
+        hudNextLevelTime.textContent = "";
+      } else {
+        careerProgressBar.style.width = "100%";
+        hudNextLevelTime.textContent = "MAX LEVEL!";
+      }
+    }
+
+    function showPromotionToast(levelObj) {
+      promoToastText.textContent = `Sekarang kamu jadi ${levelObj.name}!`;
+      promoToast.classList.remove("hidden", "promo-toast-show");
+      void promoToast.offsetWidth;
+      promoToast.classList.add("promo-toast-show");
+      sfx.playLevelUp();
+
+      // Partikel selebrasi emas di sekitar karakter
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14;
+        const speed = 60 + Math.random() * 110;
+        particles.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          life: 0.7 + Math.random() * 0.3,
+          maxLife: 1.0,
+          size: 4 + Math.random() * 4,
+          color: i % 2 === 0 ? "#facc15" : "#22c55e"
+        });
+      }
+    }
+
+    function triggerGameOver(obstacleData, hitFloorOrCeiling = false) {
+      if (gameState === "GAMEOVER") return;
+      gameState = "GAMEOVER";
+      sfx.stopBGM();
+      sfx.playCrash();
+      spawnCrashParticles();
+
+      // Flash merah
+      flashOverlay.classList.remove("hit-flash");
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add("hit-flash");
+
+      // Cek rekor baru (berdasarkan waktu bertahan hidup & skor)
+      let isNewRecord = false;
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
+      }
+      if (survivalSeconds > bestTimeSec) {
+        bestTimeSec = survivalSeconds;
+        localStorage.setItem(BEST_TIME_KEY, String(bestTimeSec));
+        isNewRecord = true;
+      }
+      if (currentLevelIdx > bestLevelIdx) {
+        bestLevelIdx = currentLevelIdx;
+        localStorage.setItem(BEST_LEVEL_IDX_KEY, String(bestLevelIdx));
+        isNewRecord = true;
+      }
+      syncHighScoreUI();
+
+      // Isi informasi rintangan penyebab kalah
+      let info = obstacleData;
+      if (!info && hitFloorOrCeiling) {
+        info = {
+          label: "KEPELESET / JATUH LELAH",
+          cat: "sial",
+          quote: "Gara-gara kurang tidur dan kebanyakan mikirin kerjaan!"
+        };
+      }
+
+      const badge = CAT_BADGES[info.cat] || CAT_BADGES.kerja;
+      if (causeBadge) {
+        causeBadge.textContent = badge.text;
+        causeBadge.style.backgroundColor = badge.bg;
+        causeBadge.style.color = badge.fg;
+      }
+
+      hitObstacleText.textContent = info.label;
+      hitObstacleQuote.textContent = `"${info.quote}"`;
+
+      finalTime.textContent = formatTimeMMSS(survivalSeconds);
+      finalLevel.textContent = `${CAREER_LEVELS[currentLevelIdx].icon} ${CAREER_LEVELS[currentLevelIdx].name}`;
+
+      hud.classList.add("hidden");
+      setTimeout(() => {
+        if (gameState === "GAMEOVER") {
+          gameOverScreen.classList.remove("hidden");
+        }
+      }, 280);
+    }
+
+    // Event listeners
+    startBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    if (modalStartWorkBtn) {
+      modalStartWorkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (modalFastModeToggle) {
+          fastModeToggle.checked = modalFastModeToggle.checked;
+        }
+        startGame();
+      });
+    }
+
+    if (modalFastModeToggle) {
+      modalFastModeToggle.addEventListener("change", () => {
+        fastModeToggle.checked = modalFastModeToggle.checked;
+      });
+    }
+
+    fastModeToggle.addEventListener("change", () => {
+      if (modalFastModeToggle) {
+        modalFastModeToggle.checked = fastModeToggle.checked;
+      }
+    });
+
+    if (toggleStoryBtn) {
+      toggleStoryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (storyModal) {
+          if (modalFastModeToggle) {
+            modalFastModeToggle.checked = fastModeToggle.checked;
+          }
+          storyModal.classList.remove("hidden");
+        } else if (introStoryCard) {
+          introStoryCard.classList.toggle("hidden");
+        }
+      });
+    }
+
+    restartBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    if (resignBtn) {
+      resignBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gameOverScreen.classList.add("hidden");
+        if (resignModal) {
+          resignModal.classList.remove("hidden");
+        }
+      });
+    }
+
+    if (closeResignBtn) {
+      closeResignBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.stopBGM();
+        if (resignModal) resignModal.classList.add("hidden");
+        gameState = "START";
+        pipes = [];
+        particles = [];
+        hud.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+      });
+    }
+
+    muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.init();
+      const isMuted = sfx.toggleMute();
+      soundOnIcon.classList.toggle("hidden", isMuted);
+      soundOffIcon.classList.toggle("hidden", !isMuted);
+    });
+
+    // Kontrol lompat (Klik / Touch pada canvas & tombol keyboard)
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameState === "PLAYING") {
+        flap();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        if (gameState === "PLAYING") {
+          flap();
+        } else if (gameState === "START" && (!storyModal || storyModal.classList.contains("hidden"))) {
+          startGame();
+        } else if (gameState === "GAMEOVER" && !gameOverScreen.classList.contains("hidden")) {
+          startGame();
+        }
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 6. UPDATE LOGIKA PERMAINAN
+    // -------------------------------------------------------------------------
+    function spawnPipe() {
+      const gap = PIPE_GAP_DEFAULT;
+      const minTop = 90;
+      const maxTop = height - GROUND_HEIGHT - gap - 90;
+      const topHeight = minTop + Math.random() * Math.max(40, maxTop - minTop);
+      const data = getNextObstacleData();
+
+      pipes.push({
+        x: width + 20,
+        topHeight,
+        gap,
+        width: PIPE_WIDTH,
+        passed: false,
+        data
+      });
+    }
+
+    function update(rawDt) {
+      const dt = Math.min(rawDt, 0.05); // Batasi dt agar tidak melompat saat tab tidak aktif
+      frameCount++;
+
+      // Kedip mata alami
+      player.blinkTimer -= dt;
+      if (player.blinkTimer <= 0) {
+        player.isBlinking = !player.isBlinking;
+        player.blinkTimer = player.isBlinking ? 0.12 : 2.2 + Math.random() * 2.5;
+      }
+
+      // Redam ayunan dasi
+      player.tieWave = Math.max(0, player.tieWave - dt * 3.5);
+
+      // Update partikel
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (gameState === "START") {
+        bgScrollFar = (bgScrollFar + 18 * dt) % 240;
+        bgScrollMid = (bgScrollMid + 36 * dt) % 180;
+        groundScroll = (groundScroll + 48 * dt) % 64;
+        player.y = height * 0.48 + Math.sin(frameCount * 0.06) * 8;
+        player.rotation = Math.sin(frameCount * 0.06) * 0.08;
+        return;
+      }
+
+      if (gameState !== "PLAYING") return;
+
+      // Scroll parallax & lantai
+      bgScrollFar = (bgScrollFar + 28 * dt) % 240;
+      bgScrollMid = (bgScrollMid + 62 * dt) % 180;
+      groundScroll = (groundScroll + PIPE_SPEED * dt) % 64;
+
+      // Timer bertahan hidup & kenaikan Level Karier
+      survivalSeconds += isFastMode ? dt * 60 : dt;
+      const newLevelIdx = getCareerLevelIndex(survivalSeconds);
+      if (newLevelIdx > currentLevelIdx) {
+        currentLevelIdx = newLevelIdx;
+        showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
+      }
+      updateCareerHUD();
+
+      // Fisika pemain
+      player.vy += player.gravity * dt;
+      player.y += player.vy * dt;
+      const targetRot = Math.max(-0.48, Math.min(1.05, player.vy / 480));
+      player.rotation += (targetRot - player.rotation) * Math.min(1, dt * 10);
+
+      // Cek tabrakan langit-langit atau lantai
+      if (player.y - player.radius < 0) {
+        player.y = player.radius;
+        player.vy = 0;
+      }
+      if (player.y + player.radius >= height - GROUND_HEIGHT) {
+        player.y = height - GROUND_HEIGHT - player.radius;
+        triggerGameOver(null, true);
+        return;
+      }
+
+      // Spawn & gerakkan rintangan
+      pipeSpawnTimer -= dt;
+      if (pipeSpawnTimer <= 0) {
+        spawnPipe();
+        pipeSpawnTimer = PIPE_SPAWN_INTERVAL;
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const pipe = pipes[i];
+        pipe.x -= PIPE_SPEED * dt;
+
+        // Tambah skor saat berhasil melewati rintangan
+        if (!pipe.passed && pipe.x + pipe.width < player.x - player.radius) {
+          pipe.passed = true;
+          score++;
+          scoreDisplay.textContent = String(score);
+          sfx.playScore();
+        }
+
+        // Cek tabrakan (hitbox sedikit diampuni agar terasa adil)
+        const hitPad = 4;
+        const pLeft = player.x - player.radius + hitPad;
+        const pRight = player.x + player.radius - hitPad;
+        const pTop = player.y - player.radius + hitPad;
+        const pBottom = player.y + player.radius - hitPad;
+
+        const inX = pRight > pipe.x && pLeft < pipe.x + pipe.width;
+        const hitTop = pTop < pipe.topHeight;
+        const hitBottom = pBottom > pipe.topHeight + pipe.gap;
+
+        if (inX && (hitTop || hitBottom)) {
+          triggerGameOver(pipe.data, false);
+          return;
+        }
+
+        if (pipe.x + pipe.width < -40) {
+          pipes.splice(i, 1);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. HELPER & GRAFIS 2D CANVAS
+    // -------------------------------------------------------------------------
+    function roundRectPath(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      for (let i = 0; i < words.length; i++) {
+        const test = current ? `${current} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = words[i];
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawOfficeBackground() {
+      const floorY = height - GROUND_HEIGHT;
+
+      // Dinding / suasana kantor lebih colorful & hangat (pastel sky -> krem hangat)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+      skyGrad.addColorStop(0, "#bae6fd");   // biru langit cerah
+      skyGrad.addColorStop(0.42, "#fef3c7"); // krem matahari hangat
+      skyGrad.addColorStop(0.78, "#fde68a"); // kuning lembut
+      skyGrad.addColorStop(1, "#fed7aa");    // persik hangat
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, floorY);
+
+      // Awan lembut bergerak pelan di balik jendela
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      for (let x = -bgScrollFar; x < width + 240; x += 240) {
+        ctx.beginPath();
+        ctx.arc(x + 48, 68, 18, 0, Math.PI * 2);
+        ctx.arc(x + 68, 62, 24, 0, Math.PI * 2);
+        ctx.arc(x + 92, 68, 17, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Gedung pencakar langit warna-warni (parallax jauh)
+      const farY = floorY - 210;
+      const bColors = ["#60a5fa", "#a78bfa", "#34d399", "#fb7185", "#fbbf24"];
+      for (let x = -bgScrollFar; x < width + 240; x += 240) {
+        const b1 = { bx: x + 0,   by: farY + 55, bw: 56, bh: 155, c: bColors[0] };
+        const b2 = { bx: x + 62,  by: farY + 10, bw: 72, bh: 200, c: bColors[1] };
+        const b3 = { bx: x + 140, by: farY + 70, bw: 48, bh: 140, c: bColors[2] };
+        const b4 = { bx: x + 194, by: farY + 35, bw: 42, bh: 175, c: bColors[3] };
+        [b1, b2, b3, b4].forEach((b) => {
+          ctx.fillStyle = b.c;
+          ctx.globalAlpha = 0.42;
+          roundRectPath(b.bx, b.by, b.bw, b.bh, 6);
+          ctx.fill();
+          // Jendela gedung kecil-kecil berwarna kuning/putih hangat
+          ctx.fillStyle = "#fef9c3";
+          ctx.globalAlpha = 0.65;
+          for (let wy = b.by + 12; wy < floorY - 18; wy += 18) {
+            for (let wx = b.bx + 8; wx < b.bx + b.bw - 12; wx += 14) {
+              ctx.fillRect(wx, wy, 7, 9);
+            }
+          }
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // Plafon & lampu gantung kantor (parallax tengah)
+      for (let x = -bgScrollMid; x < width + 180; x += 180) {
+        // Jendela kaca kantor bingkai cerah
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
+        ctx.lineWidth = 2.5;
+        roundRectPath(x + 16, 86, 114, 130, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pantulan cahaya diagonal di kaca
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(x + 30, 88);
+        ctx.lineTo(x + 56, 88);
+        ctx.lineTo(x + 28, 214);
+        ctx.lineTo(x + 18, 214);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Kisi jendela
+        ctx.beginPath();
+        ctx.moveTo(x + 73, 86);
+        ctx.lineTo(x + 73, 216);
+        ctx.moveTo(x + 16, 151);
+        ctx.lineTo(x + 130, 151);
+        ctx.stroke();
+
+        // Lampu gantung kantor modern warna kuning/teal
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 154, 0);
+        ctx.lineTo(x + 154, 34);
+        ctx.stroke();
+        ctx.fillStyle = "#0ea5e9";
+        ctx.beginPath();
+        ctx.arc(x + 154, 42, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(x + 154, 43, 6, 0, Math.PI);
+        ctx.fill();
+
+        // Papan pengumuman / sticky notes warna-warni di bawah jendela
+        const noteY = floorY - 122;
+        const notes = [
+          { dx: 22, dy: 0,  c: "#fde047" },
+          { dx: 42, dy: 4,  c: "#f472b6" },
+          { dx: 62, dy: -2, c: "#4ade80" },
+          { dx: 82, dy: 3,  c: "#60a5fa" }
+        ];
+        notes.forEach((n) => {
+          ctx.fillStyle = n.c;
+          ctx.globalAlpha = 0.85;
+          roundRectPath(x + n.dx, noteY + n.dy, 15, 15, 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Jam dinding kantor kecil
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x + 154, 118, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + 154, 118);
+        ctx.lineTo(x + 154, 110);
+        ctx.moveTo(x + 154, 118);
+        ctx.lineTo(x + 160, 120);
+        ctx.stroke();
+
+        // Tanaman hias pot terakota di lantai
+        const potX = x + 138;
+        const potY = floorY - 26;
+        ctx.fillStyle = "#ea580c";
+        roundRectPath(potX, potY, 22, 26, 4);
+        ctx.fill();
+        ctx.fillStyle = "#c2410c";
+        roundRectPath(potX - 2, potY - 5, 26, 7, 3);
+        ctx.fill();
+        // Daun hijau segar
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.ellipse(potX + 5, potY - 14, 7, 13, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath();
+        ctx.ellipse(potX + 17, potY - 14, 7, 13, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath();
+        ctx.ellipse(potX + 11, potY - 18, 6, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawPipes() {
+      pipes.forEach((pipe) => {
+        const d = pipe.data;
+        const bottomY = pipe.topHeight + pipe.gap;
+        const bottomH = height - GROUND_HEIGHT - bottomY;
+
+        // Pipa Atas
+        ctx.fillStyle = d.color;
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3;
+        roundRectPath(pipe.x, -8, pipe.width, pipe.topHeight + 8, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cap atas
+        ctx.fillStyle = d.dark;
+        roundRectPath(pipe.x - 5, pipe.topHeight - 20, pipe.width + 10, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pipa Bawah
+        ctx.fillStyle = d.color;
+        roundRectPath(pipe.x, bottomY, pipe.width, bottomH + 8, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cap bawah
+        ctx.fillStyle = d.dark;
+        roundRectPath(pipe.x - 5, bottomY, pipe.width + 10, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Label teks rintangan di pipa atas dan pipa bawah sekaligus
+        ctx.save();
+        ctx.font = "900 10.5px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const lines = wrapText(d.label, pipe.width - 14);
+        const lineH = 13;
+        const boxH = lines.length * lineH + 10;
+        const centerX = pipe.x + pipe.width / 2;
+
+        // Helper kecil untuk menggambar kotak label
+        const drawLabelBox = (cy) => {
+          ctx.fillStyle = d.light;
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2;
+          roundRectPath(pipe.x + 5, cy - boxH / 2, pipe.width - 10, boxH, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#0f172a";
+          lines.forEach((line, idx) => {
+            const ly = cy - ((lines.length - 1) * lineH) / 2 + idx * lineH;
+            ctx.fillText(line, centerX, ly);
+          });
+        };
+
+        // 1. Gambar label pada pipa ATAS (jika ruangnya cukup)
+        if (pipe.topHeight > boxH + 18) {
+          const topCenterY = pipe.topHeight - 24 - Math.min(48, Math.max(0, (pipe.topHeight - boxH - 28) * 0.35));
+          drawLabelBox(topCenterY);
+        }
+
+        // 2. Gambar label pada pipa BAWAH (jika ruangnya cukup)
+        if (bottomH > boxH + 18) {
+          const bottomCenterY = bottomY + 24 + Math.min(48, Math.max(0, (bottomH - boxH - 28) * 0.35));
+          drawLabelBox(bottomCenterY);
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawGround() {
+      const y = height - GROUND_HEIGHT;
+      // Lantai kantor warna kayu hangat & cerah
+      const floorGrad = ctx.createLinearGradient(0, y, 0, height);
+      floorGrad.addColorStop(0, "#fbbf24");
+      floorGrad.addColorStop(0.18, "#d97706");
+      floorGrad.addColorStop(1, "#92400e");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, y, width, GROUND_HEIGHT);
+
+      // List atas lantai (karpet aksen biru cerah)
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(0, y, width, 11);
+
+      // Motif papan kayu / garis lantai bergerak
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      for (let x = -groundScroll; x < width + 64; x += 64) {
+        ctx.fillRect(x, y + 20, 32, 7);
+        ctx.fillRect(x + 22, y + 40, 28, 7);
+      }
+
+      // Border pemisah lantai
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+
+    // Menggambar Karakter Karyawan Imut (Kemeja putih, dasi berkibar, lanyard, kopi)
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.rotation);
+
+      // Dasi merah berkibar di belakang saat lompat
+      ctx.save();
+      const tieAngle = 0.35 + player.tieWave * 0.55 + Math.sin(frameCount * 0.35) * 0.12;
+      ctx.translate(-4, 10);
+      ctx.rotate(tieAngle);
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(-18, -5);
+      ctx.lineTo(-24, 0);
+      ctx.lineTo(-18, 5);
+      ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Badan (Kemeja putih kantor)
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.8;
+      roundRectPath(-16, 4, 28, 20, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tali Lanyard ID Card warna biru
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-4, 5);
+      ctx.lineTo(2, 16);
+      ctx.lineTo(6, 5);
+      ctx.stroke();
+      // Kartu ID kecil
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(-1, 14, 7, 8);
+
+      // Tangan memegang cangkir kopi panas di depan
+      ctx.fillStyle = "#92400e";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      roundRectPath(10, 6, 11, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Tutup cangkir kopi putih
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(9, 4, 13, 3);
+
+      // Kepala (bulat imut)
+      ctx.fillStyle = "#ffedd5";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(0, -5, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rambut rapi agak berantakan karena stres kerja
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(-2, -9, 15.5, Math.PI * 0.9, Math.PI * 2.05);
+      ctx.lineTo(10, -14);
+      ctx.lineTo(2, -11);
+      ctx.lineTo(-4, -14);
+      ctx.lineTo(-10, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mata ekspresif (lebar saat jatuh / kaget)
+      if (player.isBlinking) {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(4, -5);
+        ctx.lineTo(11, -5);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(7, -6, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pupil mata
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(8.5, -6, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Alis sedikit stres saat main
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(3, -12);
+      ctx.lineTo(11, -10);
+      ctx.stroke();
+
+      // Pipi merona
+      ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(2, 1, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mulut ("O" kaget saat jatuh, senyum tipis saat terbang)
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (player.vy > 180 || gameState === "GAMEOVER") {
+        ctx.arc(8, 2, 2.5, 0, Math.PI * 2);
+      } else {
+        ctx.arc(7, 0, 3.5, 0.2, Math.PI * 0.8);
+      }
+      ctx.stroke();
+
+      // Tetesan keringat lucu kalau sedang meluncur cepat
+      if (player.vy > 140 && gameState === "PLAYING") {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(-11, -10, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      particles.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      drawOfficeBackground();
+      drawPipes();
+      drawGround();
+      drawParticles();
+      drawPlayer();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. LOOP UTAMA PERMAINAN (60 FPS)
+    // -------------------------------------------------------------------------
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
