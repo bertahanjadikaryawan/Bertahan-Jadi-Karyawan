@@ -447,26 +447,48 @@
         this.ctx = null;
         this.muted = false;
         this.bgmTimer = null;
+        this.typingTimer = null;
         this.bgmPlaying = false;
         this.bgmGain = null;
         this.roomNoiseNode = null;
         this.chatterInterval = null;
       }
+      // Efek suara 1 tombol keyboard laptop (jernih tanpa noise panjang)
+      playKeyClick(when) {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const t = when ?? this.ctx.currentTime;
 
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
-          }
-        }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
-        }
-        if (this.ctx && !this.bgmGain) {
-          this.bgmGain = this.ctx.createGain();
-          this.bgmGain.gain.value = this.muted ? 0 : 0.75;
-          this.bgmGain.connect(this.ctx.destination);
+        // Thock/tack mekanis lembut dari oscillator pendek
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        const baseFreq = 340 + Math.random() * 260;
+        osc.frequency.setValueAtTime(baseFreq, t);
+        osc.frequency.exponentialRampToValueAtTime(95, t + 0.024);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.095 + Math.random() * 0.04, t + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+
+        osc.connect(gain);
+        gain.connect(this.bgmGain);
+        osc.start(t);
+        osc.stop(t + 0.032);
+      }
+
+      // Runtutan suara orang ketik di laptop (burst beberapa kata + jeda napas)
+      playLaptopTypingBurst() {
+        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
+        const now = this.ctx.currentTime;
+        const strokes = 5 + Math.floor(Math.random() * 9);
+        let cursor = 0;
+
+        for (let i = 0; i < strokes; i++) {
+          this.playKeyClick(now + cursor);
+          const isSpace = Math.random() < 0.18;
+          cursor += isSpace
+            ? 0.14 + Math.random() * 0.09
+            : 0.055 + Math.random() * 0.075;
         }
       }
 
@@ -764,20 +786,31 @@
         playRelaxChord();
         this.roomNoiseNode = setInterval(playRelaxChord, 2800);
 
+        // 1b. Suara orang ketik di laptop yang lebih sering & bervariasi
+        const scheduleTyping = () => {
+          if (!this.bgmPlaying || !this.ctx) return;
+          this.playLaptopTypingBurst();
+          this.typingTimer = setTimeout(scheduleTyping, 650 + Math.random() * 850);
+        };
+        this.typingTimer = setTimeout(scheduleTyping, 350);
+
         // 2. Penjadwal acak suara jernih ringan di latar belakang (tanpa white noise / kresek-kresek)
         const scheduleEvents = () => {
           if (!this.bgmPlaying || !this.ctx) return;
 
           const roll = Math.random();
-          if (roll < 0.55) {
+          if (roll < 0.45) {
             // Denting gelas / cangkir keramik yang jernih (tanpa noise)
             this.playPantryClink();
-          } else if (roll < 0.85) {
+          } else if (roll < 0.75) {
             // Notif chat kantor pelan
             this.playDistantPing();
-          } else {
+          } else if (roll < 0.9) {
             // Dering telepon kantor jauh
             this.playOfficePhone();
+          } else {
+            // Bonus ketikan cepat sesekali
+            this.playLaptopTypingBurst();
           }
 
           this.bgmTimer = setTimeout(scheduleEvents, 2600 + Math.random() * 2400);
@@ -791,6 +824,10 @@
         if (this.bgmTimer) {
           clearTimeout(this.bgmTimer);
           this.bgmTimer = null;
+        }
+        if (this.typingTimer) {
+          clearTimeout(this.typingTimer);
+          this.typingTimer = null;
         }
         if (this.chatterInterval) {
           clearInterval(this.chatterInterval);
