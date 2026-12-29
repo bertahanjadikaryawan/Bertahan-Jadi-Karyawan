@@ -237,10 +237,10 @@
 
         <div class="bg-amber-50/80 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 text-left">
           <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed">
-            Selamat! Kamu telah lulus dari <strong>Training Orientasi HR</strong> dan sekarang menjadi karyawan baru.
+            Selamat! Kamu lulus dari <strong>Training Orientasi HR</strong> dan sekarang menjadi karyawan baru.
           </p>
           <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed mt-2">
-            Hari ini kamu resmi mulai bekerja sebagai <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">Staff</strong> di kantor yang penuh rintangan! Hindari drama kantor, bertahan selama mungkin, dan naik jabatan setinggi-tingginya.
+            Hari ini, kamu resmi mulai bekerja sebagai <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">Staff</strong> dengan status <strong>PKWT</strong> di kantor yang banyak rintangan! Hindari drama kantor, bertahan selama mungkin, dan naik jabatan setinggi-tingginya.
           </p>
         </div>
 
@@ -1015,6 +1015,7 @@
     let pipeSpawnTimer = 0;
     let finishLineX = null;
     let sessionFails = 0; // Total gagal dalam 1 sesi perjalanan karier
+    let permanentToastShown = false; // Flag agar pop-up Karyawan Tetap (100 bintang) hanya muncul 1x per sesi
 
     const BONUS_COIN_LABELS = ["THR", "BONUS TAHUNAN", "BISA CUTI"];
     const PIPE_WIDTH = 94;
@@ -1094,6 +1095,7 @@
       survivalSeconds = 0;
       currentLevelIdx = 0;
       sessionFails = 0;
+      permanentToastShown = false;
       isFastMode = fastModeToggle.checked;
       pipes = [];
       particles = [];
@@ -1239,454 +1241,58 @@
       }
     }
 
-    function triggerGameOver(obstacleData, hitFloorOrCeiling = false) {
-      if (gameState === "GAMEOVER") return;
-      gameState = "GAMEOVER";
-      sfx.stopBGM();
-      sfx.playCrash();
-      spawnCrashParticles();
+    function showCustomToast(message) {
+      promoToastText.textContent = message;
+      promoToast.classList.remove("hidden", "promo-toast-show");
+      void promoToast.offsetWidth;
+      promoToast.classList.add("promo-toast-show");
+      sfx.playLevelUp();
 
-      // Flash merah
-      flashOverlay.classList.remove("hit-flash");
-      void flashOverlay.offsetWidth;
-      flashOverlay.classList.add("hit-flash");
-
-      // Cek rekor baru (berdasarkan waktu bertahan hidup & skor)
-      let isNewRecord = false;
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
-      }
-      if (survivalSeconds > bestTimeSec) {
-        bestTimeSec = survivalSeconds;
-        localStorage.setItem(BEST_TIME_KEY, String(bestTimeSec));
-        isNewRecord = true;
-      }
-      if (currentLevelIdx > bestLevelIdx) {
-        bestLevelIdx = currentLevelIdx;
-        localStorage.setItem(BEST_LEVEL_IDX_KEY, String(bestLevelIdx));
-        isNewRecord = true;
-      }
-      syncHighScoreUI();
-
-      // Isi informasi rintangan penyebab kalah
-      let info = obstacleData;
-      if (!info && hitFloorOrCeiling) {
-        info = {
-          label: "KEPELESET / JATUH LELAH",
-          cat: "sial",
-          quote: "Gara-gara kurang tidur dan kebanyakan mikirin kerjaan!"
-        };
-      }
-
-      const badge = CAT_BADGES[info.cat] || CAT_BADGES.kerja;
-      if (causeBadge) {
-        causeBadge.textContent = badge.text;
-        causeBadge.style.backgroundColor = badge.bg;
-        causeBadge.style.color = badge.fg;
-      }
-
-      hitObstacleText.textContent = info.label;
-      hitObstacleQuote.textContent = `"${info.quote}"`;
-
-      finalTime.textContent = formatTimeMMSS(survivalSeconds);
-      finalLevel.textContent = `${CAREER_LEVELS[currentLevelIdx].icon} ${CAREER_LEVELS[currentLevelIdx].name}`;
-
-      // Hitung total gagal dalam sesi ini & atur teks/aksi tombol restart
-      sessionFails++;
-      if (sessionFails >= 3) {
-        restartBtn.textContent = "😭 Mulai Dari Awal. Kamu Belum Siap Di Posisi Ini";
-        restartBtn.dataset.action = "restart";
-      } else if (currentLevelIdx >= 1) {
-        restartBtn.textContent = "💪 Lanjut Aja, Gagal Itu Biasa!";
-        restartBtn.dataset.action = "continue";
-      } else {
-        restartBtn.textContent = "💼 Ayo Kerja Lagi!";
-        restartBtn.dataset.action = "restart";
-      }
-
-      hud.classList.add("hidden");
-      setTimeout(() => {
-        if (gameState === "GAMEOVER") {
-          gameOverScreen.classList.remove("hidden");
-        }
-      }, 280);
-    }
-
-    // Event listeners
-    startBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      startGame();
-    });
-
-    if (modalStartWorkBtn) {
-      modalStartWorkBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (modalFastModeToggle) {
-          fastModeToggle.checked = modalFastModeToggle.checked;
-        }
-        startGame();
-      });
-    }
-
-    if (modalFastModeToggle) {
-      modalFastModeToggle.addEventListener("change", () => {
-        fastModeToggle.checked = modalFastModeToggle.checked;
-      });
-    }
-
-    fastModeToggle.addEventListener("change", () => {
-      if (modalFastModeToggle) {
-        modalFastModeToggle.checked = fastModeToggle.checked;
-      }
-    });
-
-    if (toggleStoryBtn) {
-      toggleStoryBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (storyModal) {
-          if (modalFastModeToggle) {
-            modalFastModeToggle.checked = fastModeToggle.checked;
-          }
-          storyModal.classList.remove("hidden");
-        } else if (introStoryCard) {
-          introStoryCard.classList.toggle("hidden");
-        }
-      });
-    }
-
-    restartBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (restartBtn.dataset.action === "continue") {
-        continueGameFromFail();
-      } else {
-        startGame();
-      }
-    });
-
-    if (resignBtn) {
-      resignBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        gameOverScreen.classList.add("hidden");
-        if (resignModal) {
-          resignModal.classList.remove("hidden");
-        }
-      });
-    }
-
-    if (closeResignBtn) {
-      closeResignBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        sfx.stopBGM();
-        if (resignModal) resignModal.classList.add("hidden");
-        gameState = "START";
-        pipes = [];
-        particles = [];
-        finishLineX = null;
-        sessionFails = 0;
-        hud.classList.add("hidden");
-        if (startScreen) startScreen.classList.remove("hidden");
-        if (storyModal) storyModal.classList.remove("hidden");
-      });
-    }
-
-    if (victoryRestartBtn) {
-      victoryRestartBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startGame();
-      });
-    }
-
-    muteBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      sfx.init();
-      const isMuted = sfx.toggleMute();
-      soundOnIcon.classList.toggle("hidden", isMuted);
-      soundOffIcon.classList.toggle("hidden", !isMuted);
-    });
-
-    // Kontrol lompat (Klik / Touch pada canvas & tombol keyboard)
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (gameState === "PLAYING") {
-        flap();
-      }
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp") {
-        e.preventDefault();
-        if (gameState === "PLAYING") {
-          flap();
-        } else if (gameState === "START" && (!storyModal || storyModal.classList.contains("hidden"))) {
-          startGame();
-        } else if (gameState === "GAMEOVER" && !gameOverScreen.classList.contains("hidden")) {
-          if (restartBtn.dataset.action === "continue") {
-            continueGameFromFail();
-          } else {
-            startGame();
-          }
-        }
-      }
-    });
-
-    // -------------------------------------------------------------------------
-    // 6. UPDATE LOGIKA PERMAINAN
-    // -------------------------------------------------------------------------
-    function spawnPipe() {
-      const gap = PIPE_GAP_DEFAULT;
-      const minTop = 90;
-      const maxTop = height - GROUND_HEIGHT - gap - 90;
-      const topHeight = minTop + Math.random() * Math.max(40, maxTop - minTop);
-      const data = getNextObstacleData();
-
-      pipes.push({
-        x: width + 20,
-        topHeight,
-        gap,
-        width: PIPE_WIDTH,
-        passed: false,
-        data
-      });
-    }
-
-    function update(rawDt) {
-      const dt = Math.min(rawDt, 0.05); // Batasi dt agar tidak melompat saat tab tidak aktif
-      frameCount++;
-
-      // Kedip mata alami
-      player.blinkTimer -= dt;
-      if (player.blinkTimer <= 0) {
-        player.isBlinking = !player.isBlinking;
-        player.blinkTimer = player.isBlinking ? 0.12 : 2.2 + Math.random() * 2.5;
-      }
-
-      // Redam ayunan dasi
-      player.tieWave = Math.max(0, player.tieWave - dt * 3.5);
-
-      // Update partikel
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-
-      if (gameState === "START") {
-        bgScrollFar = (bgScrollFar + 18 * dt) % 240;
-        bgScrollMid = (bgScrollMid + 36 * dt) % 180;
-        groundScroll = (groundScroll + 48 * dt) % 64;
-        player.y = height * 0.48 + Math.sin(frameCount * 0.06) * 8;
-        player.rotation = Math.sin(frameCount * 0.06) * 0.08;
-        return;
-      }
-
-      if (gameState !== "PLAYING") return;
-
-      // Hitung kecepatan dinamis sesuai Level Karier saat ini
-      const currentSpeed = getCurrentSpeed();
-      const speedMult = CAREER_LEVELS[currentLevelIdx]?.speedMult || 1;
-
-      // Scroll parallax & lantai ikut makin cepat saat naik karier
-      bgScrollFar = (bgScrollFar + 38 * speedMult * dt) % 240;
-      bgScrollMid = (bgScrollMid + 82 * speedMult * dt) % 180;
-      groundScroll = (groundScroll + currentSpeed * dt) % 64;
-
-      // Timer bertahan hidup & kenaikan Level Karier
-      survivalSeconds += isFastMode ? dt * 60 : dt;
-      if (survivalSeconds >= FINISH_TIME_SEC) {
-        survivalSeconds = FINISH_TIME_SEC;
-        if (finishLineX === null) {
-          finishLineX = width + 40;
-        }
-      }
-      const newLevelIdx = getCareerLevelIndex(survivalSeconds);
-      if (newLevelIdx > currentLevelIdx) {
-        currentLevelIdx = newLevelIdx;
-        showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
-      }
-      updateCareerHUD();
-
-      // Gerakkan garis finish jika sudah muncul
-      if (finishLineX !== null) {
-        finishLineX -= currentSpeed * dt;
-        if (finishLineX <= player.x + 10) {
-          triggerVictory();
-          return;
-        }
-      }
-
-      // Fisika pemain (gravitasi & rotasi)
-      player.vy += player.gravity * dt;
-      player.y += player.vy * dt;
-      player.rotation = Math.max(-0.45, Math.min(1.1, player.vy / 520));
-
-      // Spawn & gerakkan rintangan (hentikan spawn baru jika garis finish sudah muncul)
-      if (finishLineX === null) {
-        pipeSpawnTimer -= dt;
-        if (pipeSpawnTimer <= 0) {
-          const newPipeX = width + 20;
-          const coinBlocksPipe = bonusCoins.some(
-            (c) => Math.abs(c.x - (newPipeX + PIPE_WIDTH / 2)) < PIPE_WIDTH / 2 + 115
-          );
-          if (coinBlocksPipe) {
-            // Tunda pipa sebentar agar tidak menimpa koin emas yang baru muncul
-            pipeSpawnTimer = 0.25;
-          } else {
-            spawnPipe();
-            pipeSpawnTimer = getCurrentSpawnInterval();
-          }
-        }
-        // Spawn Koin Emas Bonus ("THR", "BONUS TAHUNAN", "BISA CUTI") hanya setelah jadi Senior Staff (idx >= 1)
-        if (currentLevelIdx >= 1) {
-          coinSpawnTimer -= dt;
-          if (coinSpawnTimer <= 0) {
-            const coinSpawnX = width + 40;
-            const hasNearbyPipe = pipes.some(
-              (p) => coinSpawnX > p.x - 120 && coinSpawnX < p.x + p.width + 120
-            );
-            if (hasNearbyPipe || pipeSpawnTimer < 0.45) {
-              // Tunda sebentar agar koin tidak muncul di dekat/menempel pipa
-              coinSpawnTimer = 0.35;
-            } else {
-              const safeY = 120 + Math.random() * Math.max(120, height - GROUND_HEIGHT - 240);
-              const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
-              bonusCoins.push({
-                x: coinSpawnX,
-                y: safeY,
-                baseY: safeY,
-                radius: 22,
-                label,
-                phase: Math.random() * Math.PI * 2
-              });
-              coinSpawnTimer = 10;
-            }
-          }
-        }
-      }
-
-      // Gerakkan & cek tabrakan Koin Emas Bonus
-      for (let i = bonusCoins.length - 1; i >= 0; i--) {
-        const c = bonusCoins[i];
-        c.x -= currentSpeed * dt;
-        c.y = c.baseY + Math.sin(frameCount * 0.08 + c.phase) * 8;
-
-        const dx = player.x - c.x;
-        const dy = player.y - c.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < player.radius + c.radius + 4) {
-          // Percepat waktu berjalan 5 detik agar naik Level Karier lebih cepat
-          survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 5);
-          const newLevelIdx = getCareerLevelIndex(survivalSeconds);
-          if (newLevelIdx > currentLevelIdx) {
-            currentLevelIdx = newLevelIdx;
-            showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
-          }
-          updateCareerHUD();
-          sfx.playScore();
-
-          // Partikel emas
-          for (let k = 0; k < 12; k++) {
-            const ang = (Math.PI * 2 * k) / 12;
-            particles.push({
-              x: c.x,
-              y: c.y,
-              vx: Math.cos(ang) * (70 + Math.random() * 60),
-              vy: Math.sin(ang) * (70 + Math.random() * 60),
-              life: 0.55 + Math.random() * 0.25,
-              maxLife: 0.8,
-              size: 4 + Math.random() * 3,
-              color: k % 2 === 0 ? "#facc15" : "#fef08a"
-            });
-          }
-
-          floatingTexts.push({
-            x: c.x,
-            y: c.y - 10,
-            text: `${c.label}!`,
-            life: 1.2,
-            maxLife: 1.2
-          });
-
-          bonusCoins.splice(i, 1);
-          continue;
-        }
-
-        if (c.x < -60) {
-          bonusCoins.splice(i, 1);
-        }
-      }
-
-      // Update teks melayang
-      for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.y -= 42 * dt;
-        ft.life -= dt;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-      }
-
-      for (let i = pipes.length - 1; i >= 0; i--) {
-        const p = pipes[i];
-        p.x -= currentSpeed * dt;
-
-        // Tambah skor jika berhasil melewati rintangan
-        if (!p.passed && p.x + p.width < player.x - player.radius) {
-          p.passed = true;
-          score++;
-          scoreDisplay.textContent = String(score);
-          sfx.playScore();
-        }
-
-        // Deteksi tabrakan dengan pipa atas/bawah
-        const hitX = player.x + player.radius > p.x + 4 && player.x - player.radius < p.x + p.width - 4;
-        const hitTop = player.y - player.radius < p.topHeight;
-        const hitBottom = player.y + player.radius > p.topHeight + p.gap;
-        if (hitX && (hitTop || hitBottom)) {
-          triggerGameOver(p.data, false);
-          return;
-        }
-
-        if (p.x + p.width < -20) {
-          pipes.splice(i, 1);
-        }
-      }
-
-      // Deteksi tabrakan dengan lantai / plafon
-      if (player.y + player.radius >= height - GROUND_HEIGHT || player.y - player.radius <= 0) {
-        triggerGameOver(null, true);
-        return;
+      // Partikel selebrasi emas di sekitar karakter
+      for (let i = 0; i < 18; i++) {
+        const angle = (Math.PI * 2 * i) / 18;
+        const speed = 65 + Math.random() * 120;
+        particles.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          life: 0.75 + Math.random() * 0.3,
+          maxLife: 1.05,
+          size: 4 + Math.random() * 4,
+          color: i % 2 === 0 ? "#facc15" : "#22c55e"
+        });
       }
     }
 
     // -------------------------------------------------------------------------
     // 7. HELPER & GRAFIS 2D CANVAS
     // -------------------------------------------------------------------------
-    function roundRectPath(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
+        // Tambah skor jika berhasil melewati rintangan
+        if (!p.passed && p.x + p.width < player.x - player.radius) {
+          p.passed = true;
+          score++;
+          scoreDisplay.textContent = String(score);
+          sfx.playScore();
 
-    function wrapText(text, maxWidth) {
-      const words = text.split(" ");
-      const lines = [];
-      let current = "";
-      for (let i = 0; i < words.length; i++) {
-        const test = current ? current + " " + words[i] : words[i];
-        if (ctx.measureText(test).width > maxWidth && current) {
-          lines.push(current);
-          current = words[i];
-        } else {
-          current = test;
+          // Pencapaian 100 bintang: jadi Karyawan Tetap + progres waktu maju 10 detik
+          if (score === 100 && !permanentToastShown) {
+            permanentToastShown = true;
+            survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 10);
+            const promotedIdx = getCareerLevelIndex(survivalSeconds);
+            if (promotedIdx > currentLevelIdx) {
+              currentLevelIdx = promotedIdx;
+            }
+            updateCareerHUD();
+            showCustomToast("Selamat kamu jadi Karyawan Tetap!");
+            floatingTexts.push({
+              x: player.x,
+              y: player.y - 24,
+              text: "+10 DETIK!",
+              life: 1.4,
+              maxLife: 1.4
+            });
+          }
         }
       }
       if (current) lines.push(current);
