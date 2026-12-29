@@ -163,11 +163,11 @@
       </button>
     </div>
 
-    <!-- Layar Start Screen / Prolog Orientasi HR -->
-    <div id="startScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 bg-slate-900/20 backdrop-blur-[1px] overflow-y-auto">
-      <div class="text-center mt-1 float-soft w-full max-w-sm">
-        <span class="inline-block bg-amber-400 text-slate-900 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full border-2 border-slate-900 shadow-sm mb-1.5">
-          Game Kantor Edisi Lembur
+    <!-- Pop-up Modal Kemenangan (Berhasil mencapai garis finish 7 menit / Vice President) -->
+    <div id="victoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
+        <span class="inline-flex items-center gap-1 bg-amber-300 text-slate-900 border-2 border-slate-900 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
+          👑 Tamat • Garis Finish 07:00
         </span>
         <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight drop-shadow-[0_4px_0_#0f172a]" style="-webkit-text-stroke: 1.5px #0f172a;">
           Bertahan Jadi<br />Karyawan
@@ -398,14 +398,14 @@
     };
 
     // Daftar Level Karier berdasarkan waktu bertahan hidup (dalam detik)
-    const FINISH_TIME_SEC = 720; // 12 menit
+    const FINISH_TIME_SEC = 420; // 7 menit
     const CAREER_LEVELS = [
-      { minSec: 0,   name: "Staff",           icon: "💼", speedMult: 1.00 }, // 0 - 1 menit
-      { minSec: 60,  name: "Senior Staff",    icon: "💻", speedMult: 1.12 }, // 1 - 3 menit
-      { minSec: 180, name: "Supervisor",      icon: "📋", speedMult: 1.24 }, // 3 - 5 menit
-      { minSec: 300, name: "Manager",         icon: "📊", speedMult: 1.38 }, // 5 - 7 menit
-      { minSec: 420, name: "General Manager", icon: "🏢", speedMult: 1.52 }, // 7 - 9 menit
-      { minSec: 540, name: "Vice President",  icon: "👑", speedMult: 1.65 }  // 9 - 12 menit (Finish)
+      { minSec: 0,   name: "Staff",           icon: "💼", speedMult: 1.00 }, // 0 - 30 detik
+      { minSec: 30,  name: "Senior Staff",    icon: "💻", speedMult: 1.12 }, // 30 detik - 1 menit
+      { minSec: 60,  name: "Supervisor",      icon: "📋", speedMult: 1.24 }, // 1 - 2 menit
+      { minSec: 120, name: "Manager",         icon: "📊", speedMult: 1.38 }, // 2 - 3 menit
+      { minSec: 180, name: "General Manager", icon: "🏢", speedMult: 1.52 }, // 3 - 5 menit
+      { minSec: 300, name: "Vice President",  icon: "👑", speedMult: 1.65 }  // 5 - 7 menit (Finish)
     ];
 
     function getCurrentSpeed() {
@@ -1127,7 +1127,7 @@
         const progress = Math.max(0, Math.min(100, ((survivalSeconds - lvl.minSec) / span) * 100));
         careerProgressBar.style.width = `${progress.toFixed(1)}%`;
         hudNextLevelTime.classList.remove("hidden");
-        hudNextLevelTime.textContent = "→ FINISH 12:00";
+        hudNextLevelTime.textContent = "→ FINISH 07:00";
       }
     }
 
