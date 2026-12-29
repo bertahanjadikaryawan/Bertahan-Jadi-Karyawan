@@ -348,7 +348,7 @@
      */
 
     // -------------------------------------------------------------------------
-    // 1. KONFIGURASI & DAFTAR 32 RINTANGAN KANTOR
+    // 1. KONFIGURASI & DAFTAR 40 RINTANGAN KANTOR
     // -------------------------------------------------------------------------
     const OBSTACLES_DATA = [
       // Kategori: Kerja & Bos (Merah / Oranye)
@@ -359,6 +359,7 @@
       { label: "LEMBUR", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Yang dibayar cuma ucapan 'Terima kasih atas kerja kerasnya'." },
       { label: "MEETING", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Padahal isinya cukup dikirim lewat satu chat singkat." },
       { label: "IKUT MEETING ZOOM", cat: "kerja", color: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", quote: "Muka kelihatan serius, padahal bawahnya pakai celana tidur!" },
+      { label: "ANGKAT TELEPON", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Baru mau nyendok makan siang, eh telepon meja langsung bunyi!" },
       { label: "CUTI DI-REJECT BOS", cat: "bos", color: "#991b1b", dark: "#450a0a", light: "#fee2e2", quote: "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'" },
       { label: "DITEGUR BOS", cat: "bos", color: "#be123c", dark: "#881337", light: "#ffe4e6", quote: "Jantung langsung berasa mau pindah ke dengkul." },
       { label: "DIPANGGIL KE RUANG MEETING", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua." },
@@ -387,7 +388,14 @@
       { label: "MAIN INSTAGRAM", cat: "godaan", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Cuma mau cek 1 story, tiba-tiba sudah 2 jam berlalu." },
       { label: "MAIN TIKTOK", cat: "godaan", color: "#9333ea", dark: "#581c87", light: "#f3e8ff", quote: "FYP terlalu seru, kerjaan langsung terlupakan!" },
       { label: "CHECKOUT SHOPEE", cat: "godaan", color: "#f97316", dark: "#9a3412", light: "#ffedd5", quote: "Gaji belum turun, tapi promo tanggal kembar sudah manggil!" },
-      { label: "DENGERIN LAGU", cat: "godaan", color: "#8b5cf6", dark: "#5b21b6", light: "#ede9fe", quote: "Keasikan karaoke dalam hati, nggak dengar pas dipanggil bos." }
+      { label: "DENGERIN LAGU", cat: "godaan", color: "#8b5cf6", dark: "#5b21b6", light: "#ede9fe", quote: "Keasikan karaoke dalam hati, nggak dengar pas dipanggil bos." },
+      { label: "NGEWAR TIKET KONSER", cat: "godaan", color: "#db2777", dark: "#831843", light: "#fce7f3", quote: "Kerjaan di-pending dulu, yang penting dapat tiket VIP baris depan!" },
+      { label: "MAIN GAME", cat: "godaan", color: "#6366f1", dark: "#3730a3", light: "#e0e7ff", quote: "Katanya cuma 1 match pas istirahat, eh malah push rank sampai sore." },
+      { label: "ISI MINUM", cat: "godaan", color: "#0ea5e9", dark: "#0369a1", light: "#e0f2fe", quote: "Niatnya cuma isi botol di dispenser, malah sekalian ngobrol 20 menit." },
+      { label: "FOTO SELFIE", cat: "godaan", color: "#ec4899", dark: "#9d174d", light: "#fce7f3", quote: "Cahaya jendela kantor lagi bagus banget, nggak mungkin dilewatin!" },
+      { label: "CURHAT", cat: "godaan", color: "#a855f7", dark: "#6b21a8", light: "#f3e8ff", quote: "Niatnya nanya soal kerjaan, ujung-ujungnya malah bahas isi hati." },
+      { label: "NONTON YOUTUBE", cat: "godaan", color: "#ef4444", dark: "#991b1b", light: "#fee2e2", quote: "Niatnya cari tutorial Excel, eh malah nyasar nonton podcast sampai sore." },
+      { label: "BUKA IDLIX", cat: "godaan", color: "#e11d48", dark: "#881337", light: "#ffe4e6", quote: "Baru mau klik satu episode drakor pas istirahat, tau-tau udah jam pulang!" }
     ];
 
     const CAT_BADGES = {
@@ -1001,13 +1009,13 @@
     // Array rintangan aktif & partikel
     let pipes = [];
     let particles = [];
+    let bonusCoins = [];
+    let floatingTexts = [];
+    let coinSpawnTimer = 9;
     let pipeSpawnTimer = 0;
     let finishLineX = null;
 
-    // Parameter kesulitan yang seimbang & seru
-    const PIPE_WIDTH = 92;
-    const PIPE_SPEED = 210;      // px/s (dipercepat agar lebih lincah)
-    const PIPE_SPAWN_INTERVAL = 1.65; // detik
+    const BONUS_COIN_LABELS = ["THR", "BONUS TAHUNAN", "BISA CUTI"];
     const PIPE_GAP_DEFAULT = 178; // celah nyaman untuk bermain
 
     // -------------------------------------------------------------------------
@@ -1084,6 +1092,9 @@
       isFastMode = fastModeToggle.checked;
       pipes = [];
       particles = [];
+      bonusCoins = [];
+      floatingTexts = [];
+      coinSpawnTimer = 20 + Math.random() * 5;
       pipeSpawnTimer = 0.7; // rintangan pertama cepat muncul tapi beri waktu siap-siap
       finishLineX = null;
 
@@ -1465,6 +1476,78 @@
           spawnPipe();
           pipeSpawnTimer = getCurrentSpawnInterval();
         }
+        // Spawn Koin Emas Bonus ("THR", "BONUS TAHUNAN", "BISA CUTI") hanya setelah jadi Senior Staff (idx >= 1)
+        if (currentLevelIdx >= 1) {
+          coinSpawnTimer -= dt;
+          if (coinSpawnTimer <= 0) {
+            const safeY = 120 + Math.random() * Math.max(120, height - GROUND_HEIGHT - 240);
+            const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
+            bonusCoins.push({
+              x: width + 40,
+              y: safeY,
+              baseY: safeY,
+              radius: 22,
+              label,
+              phase: Math.random() * Math.PI * 2
+            });
+            coinSpawnTimer = 20 + Math.random() * 5;
+          }
+        }
+      }
+
+      // Gerakkan & cek tabrakan Koin Emas Bonus
+      for (let i = bonusCoins.length - 1; i >= 0; i--) {
+        const c = bonusCoins[i];
+        c.x -= currentSpeed * dt;
+        c.y = c.baseY + Math.sin(frameCount * 0.08 + c.phase) * 8;
+
+        const dx = player.x - c.x;
+        const dy = player.y - c.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < player.radius + c.radius + 4) {
+          // Pangkas waktu berjalan 10 detik
+          survivalSeconds = Math.max(0, survivalSeconds - 10);
+          updateCareerHUD();
+          sfx.playScore();
+
+          // Partikel emas
+          for (let k = 0; k < 12; k++) {
+            const ang = (Math.PI * 2 * k) / 12;
+            particles.push({
+              x: c.x,
+              y: c.y,
+              vx: Math.cos(ang) * (70 + Math.random() * 60),
+              vy: Math.sin(ang) * (70 + Math.random() * 60),
+              life: 0.55 + Math.random() * 0.25,
+              maxLife: 0.8,
+              size: 4 + Math.random() * 3,
+              color: k % 2 === 0 ? "#facc15" : "#fef08a"
+            });
+          }
+
+          floatingTexts.push({
+            x: c.x,
+            y: c.y - 10,
+            text: `${c.label}! -10 dtk`,
+            life: 1.2,
+            maxLife: 1.2
+          });
+
+          bonusCoins.splice(i, 1);
+          continue;
+        }
+
+        if (c.x < -60) {
+          bonusCoins.splice(i, 1);
+        }
+      }
+
+      // Update teks melayang
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
 
       for (let i = pipes.length - 1; i >= 0; i--) {
@@ -1835,83 +1918,146 @@
       });
     }
 
+    function drawBonusCoins() {
+      bonusCoins.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+
+        // Kilau halo emas
+        ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.beginPath();
+        ctx.arc(0, 0, c.radius + 7 + Math.sin(frameCount * 0.15) * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lingkaran koin emas
+        const grad = ctx.createRadialGradient(-6, -6, 4, 0, 0, c.radius);
+        grad.addColorStop(0, "#fef08a");
+        grad.addColorStop(0.65, "#facc15");
+        grad.addColorStop(1, "#ca8a04");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Label kecil di atas/tengah koin
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 10px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("💰", 0, -2);
+
+        // Badge teks THR / BONUS TAHUNAN / BISA CUTI
+        ctx.font = "900 9.5px 'Plus Jakarta Sans', system-ui, sans-serif";
+        const tw = ctx.measureText(c.label).width + 12;
+        ctx.fillStyle = "#fef9c3";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        roundRectPath(-tw / 2, c.radius - 6, tw, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#854d0e";
+        ctx.fillText(c.label, 0, c.radius + 3);
+        ctx.restore();
+      });
+    }
+
+    function drawFloatingTexts() {
+      floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = "900 14px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
     function drawPlayer() {
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.rotate(player.rotation);
 
-      const r = player.radius;
-
-      // Dasi merah berkibar di belakang/bawah leher
-      ctx.save();
-      const tieAngle = 0.25 + Math.sin(frameCount * 0.22) * (0.12 + player.tieWave * 0.35);
-      ctx.translate(-2, 7);
-      ctx.rotate(tieAngle);
+      // Dasi merah berkibar di belakang
+      const waveOffset = Math.sin(frameCount * 0.25) * 4 + player.tieWave * 6;
       ctx.fillStyle = "#dc2626";
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-14, -4);
-      ctx.lineTo(-22, 0);
-      ctx.lineTo(-14, 4);
+      ctx.moveTo(-4, 6);
+      ctx.lineTo(-18, 12 + waveOffset);
+      ctx.lineTo(-22, 6 + waveOffset);
+      ctx.lineTo(-16, 2 + waveOffset * 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.restore();
 
-      // Badan / kemeja putih kantor
+      // Badan (kemeja putih kantor)
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
-      roundRectPath(-r + 3, 2, r * 1.4, r * 0.95, 8);
+      ctx.lineWidth = 2.8;
+      roundRectPath(-14, 0, 26, 18, 8);
       ctx.fill();
       ctx.stroke();
 
-      // Tali ID Card kecil biru
-      ctx.fillStyle = "#2563eb";
-      ctx.fillRect(-3, 5, 6, 10);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(-4, 13, 8, 5);
+      // ID Card lanyard biru
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-2, 2);
+      ctx.lineTo(2, 11);
+      ctx.stroke();
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(-1, 10, 6, 7);
 
       // Kepala
       ctx.fillStyle = "#fed7aa";
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.arc(2, -4, r * 0.88, 0, Math.PI * 2);
+      ctx.arc(0, -6, 14, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Rambut rapi ala karyawan
+      // Rambut rapi karyawan
       ctx.fillStyle = "#1e293b";
       ctx.beginPath();
-      ctx.arc(1, -8, r * 0.86, Math.PI * 1.02, Math.PI * 2.02);
-      ctx.lineTo(r * 0.85, -4);
-      ctx.quadraticCurveTo(2, -11, -r * 0.72, -5);
+      ctx.arc(-1, -10, 13.5, Math.PI * 1.05, Math.PI * 2.02);
+      ctx.quadraticCurveTo(10, -18, 12, -10);
+      ctx.quadraticCurveTo(0, -14, -14, -8);
       ctx.closePath();
       ctx.fill();
 
-      // Mata (berkedip alami)
-      if (player.isBlinking) {
+      // Mata (kedip alami atau ekspresi kaget saat kalah)
+      ctx.fillStyle = "#0f172a";
+      if (gameState === "GAMEOVER") {
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(6, -6);
-        ctx.lineTo(12, -6);
+        ctx.moveTo(4, -9); ctx.lineTo(9, -4);
+        ctx.moveTo(9, -9); ctx.lineTo(4, -4);
+        ctx.stroke();
+      } else if (player.isBlinking) {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(4, -7);
+        ctx.lineTo(10, -7);
         ctx.stroke();
       } else {
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(9, -6, 4.5, 0, Math.PI * 2);
+        ctx.arc(7, -7, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(10.5, -6, 2.2, 0, Math.PI * 2);
+        ctx.arc(7.8, -7.8, 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1941,10 +2087,12 @@
       ctx.clearRect(0, 0, width, height);
       drawOfficeBackground();
       drawPipes();
+      drawBonusCoins();
       drawFinishLine();
       drawGround();
       drawParticles();
       drawPlayer();
+      drawFloatingTexts();
     }
 
     // -------------------------------------------------------------------------
