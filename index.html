@@ -1535,7 +1535,7 @@
           if (coinSpawnTimer <= 0) {
             const coinSpawnX = width + 40;
             const hasNearbyPipe = pipes.some(
-              (p) => coinSpawnX > p.x - 55 && coinSpawnX < p.x + p.width + 55
+              (p) => coinSpawnX > p.x - 95 && coinSpawnX < p.x + p.width + 95
             );
             if (hasNearbyPipe) {
               // Tunda sebentar agar koin tidak muncul di dekat/menempel pipa
