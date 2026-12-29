@@ -300,7 +300,7 @@
 
         <div class="bg-pink-50/80 border-2 border-dashed border-pink-400 rounded-2xl p-4 text-center">
           <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
-            "Semoga sukses di tempat barumu ya. See u on top!"
+            "Semoga sukses di tempat barumu"
           </p>
         </div>
 
@@ -1533,17 +1533,26 @@
         if (currentLevelIdx >= 1) {
           coinSpawnTimer -= dt;
           if (coinSpawnTimer <= 0) {
-            const safeY = 120 + Math.random() * Math.max(120, height - GROUND_HEIGHT - 240);
-            const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
-            bonusCoins.push({
-              x: width + 40,
-              y: safeY,
-              baseY: safeY,
-              radius: 22,
-              label,
-              phase: Math.random() * Math.PI * 2
-            });
-            coinSpawnTimer = 10;
+            const coinSpawnX = width + 40;
+            const hasNearbyPipe = pipes.some(
+              (p) => coinSpawnX > p.x - 55 && coinSpawnX < p.x + p.width + 55
+            );
+            if (hasNearbyPipe) {
+              // Tunda sebentar agar koin tidak muncul di dekat/menempel pipa
+              coinSpawnTimer = 0.35;
+            } else {
+              const safeY = 120 + Math.random() * Math.max(120, height - GROUND_HEIGHT - 240);
+              const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
+              bonusCoins.push({
+                x: coinSpawnX,
+                y: safeY,
+                baseY: safeY,
+                radius: 22,
+                label,
+                phase: Math.random() * Math.PI * 2
+              });
+              coinSpawnTimer = 10;
+            }
           }
         }
       }
@@ -1558,8 +1567,13 @@
         const dy = player.y - c.y;
         const dist = Math.hypot(dx, dy);
         if (dist < player.radius + c.radius + 4) {
-          // Pangkas waktu berjalan 5 detik
-          survivalSeconds = Math.max(0, survivalSeconds - 5);
+          // Percepat waktu berjalan 5 detik agar naik Level Karier lebih cepat
+          survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 5);
+          const newLevelIdx = getCareerLevelIndex(survivalSeconds);
+          if (newLevelIdx > currentLevelIdx) {
+            currentLevelIdx = newLevelIdx;
+            showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
+          }
           updateCareerHUD();
           sfx.playScore();
 
