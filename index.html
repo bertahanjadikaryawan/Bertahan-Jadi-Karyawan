@@ -180,7 +180,7 @@
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-base">🪪</span>
             <div class="leading-tight">
-              <div class="text-[10px] font-black uppercase tracking-wider text-blue-700">Memo Orientasi HR</div>
+              <div class="text-[10px] font-black uppercase tracking-wider text-blue-700">Pengumuman</div>
               <div class="text-xs font-extrabold text-slate-900">Hari Pertama Kerja</div>
             </div>
           </div>
@@ -224,13 +224,13 @@
     <div id="storyModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/70 backdrop-blur-[3px]">
       <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
         <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border-2 border-emerald-500 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
-          ✓ Lulus Training HR
+          ✓ Lulus Training Orientasi
         </span>
 
         <div class="flex items-center justify-center gap-2.5 mb-3">
           <span class="w-11 h-11 rounded-2xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-sm">🪪</span>
           <div class="text-left leading-tight">
-            <div class="text-[10px] font-black uppercase tracking-widest text-blue-700">Memo Orientasi HR</div>
+            <div class="text-[10px] font-black uppercase tracking-widest text-blue-700">Pengumuman</div>
             <h2 class="text-xl font-black text-slate-900">Hari Pertama Kerja!</h2>
           </div>
         </div>
@@ -240,7 +240,7 @@
             Selamat! Kamu lulus dari <strong>Training Orientasi</strong> dan sekarang menjadi karyawan baru.
           </p>
           <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed mt-2">
-            Hari ini, kamu resmi mulai bekerja sebagai <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">Staff</strong> dengan status <strong>PKWT</strong> di kantor yang banyak rintangan! Hindari drama kantor, bertahan selama mungkin, dan naik jabatan setinggi-tingginya.
+            Hari ini, kamu resmi mulai bekerja sebagai <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">Staff</strong> dengan status <strong class="text-slate-900 bg-amber-300 px-1.5 py-0.5 rounded">PKWT</strong> di kantor yang banyak rintangan! Hindari drama kantor, bertahan selama mungkin, dan naik jabatan setinggi-tingginya.
           </p>
         </div>
 
@@ -348,21 +348,24 @@
      */
 
     // -------------------------------------------------------------------------
-    // 1. KONFIGURASI & DAFTAR 40 RINTANGAN KANTOR
+    // 1. KONFIGURASI & DAFTAR 43 RINTANGAN KANTOR
     // -------------------------------------------------------------------------
     const OBSTACLES_DATA = [
       // Kategori: Kerja & Bos (Merah / Oranye)
       { label: "REVISI LAPORAN", cat: "kerja", color: "#dc2626", dark: "#991b1b", light: "#fee2e2", quote: "Klien bilang: 'Bikin kayak tadi, tapi beda banget ya!'" },
       { label: "BIKIN LAPORAN BULANAN", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Data sebulan penuh baru dicari di hari terakhir!" },
       { label: "BIKIN LAPORAN MINGGUAN", cat: "kerja", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Perasaan baru kemarin Jumat, eh sudah bikin laporan lagi." },
-      { label: "DEADLINE", cat: "kerja", color: "#ea580c", dark: "#9a3412", light: "#ffedd5", quote: "Jam 4 sore baru dikasih tugas, dikumpul jam 5!" },
+      { label: "DEADLINE REPORT", cat: "kerja", color: "#ea580c", dark: "#9a3412", light: "#ffedd5", quote: "Jam 4 sore baru dikasih tugas, dikumpul jam 5!" },
       { label: "LEMBUR", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Yang dibayar cuma ucapan 'Terima kasih atas kerja kerasnya'." },
       { label: "MEETING", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Padahal isinya cukup dikirim lewat satu chat singkat." },
+      { label: "MEETING DI GRAHA", cat: "kerja", color: "#b45309", dark: "#78350f", light: "#fef3c7", quote: "Jalan jauh-jauh ke Graha, eh meetingnya cuma 10 menit." },
+      { label: "MEETING DI CARDIG", cat: "kerja", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Siap-siap bawa laptop & charger sebelum merapat ke Cardig!" },
       { label: "IKUT MEETING ZOOM", cat: "kerja", color: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", quote: "Muka kelihatan serius, padahal bawahnya pakai celana tidur!" },
       { label: "ANGKAT TELEPON", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Baru mau nyendok makan siang, eh telepon meja langsung bunyi!" },
       { label: "CUTI DI-REJECT BOS", cat: "bos", color: "#991b1b", dark: "#450a0a", light: "#fee2e2", quote: "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'" },
       { label: "DITEGUR BOS", cat: "bos", color: "#be123c", dark: "#881337", light: "#ffe4e6", quote: "Jantung langsung berasa mau pindah ke dengkul." },
-      { label: "DIPANGGIL KE RUANG MEETING", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua." },
+      { label: "DIPANGGIL KE RUANG MEETING B2 01", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua di B2 01." },
+      { label: "DIPANGGIL KE RUANG MEETING B2 02", cat: "bos", color: "#9a3412", dark: "#7c2d12", light: "#ffedd5", quote: "Aura tegangnya sudah kerasa dari depan pintu B2 02." },
       { label: "DIPANGGIL BOS", cat: "bos", color: "#dc2626", dark: "#7f1d1d", light: "#fee2e2", quote: "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'" },
 
       // Kategori: Kecelakaan & Drama Kantor (Biru / Teal)
@@ -379,8 +382,10 @@
       // Kategori: Godaan & Distraksi (Hijau / Ungu / Pink)
       { label: "DIAJAK NONGKRONG", cat: "godaan", color: "#7c3aed", dark: "#4c1d95", light: "#ede9fe", quote: "Katanya 'cuma sebentar ngopi', pulangnya tengah malam." },
       { label: "SEBAT", cat: "godaan", color: "#64748b", dark: "#334155", light: "#f1f5f9", quote: "Niatnya 5 menit cari inspirasi, eh malah ngobrol sejam." },
-      { label: "JAJAN KE KANTIN", cat: "godaan", color: "#16a34a", dark: "#166534", light: "#dcfce7", quote: "Dari niat beli gorengan sebiji, berubah jadi makan besar." },
-      { label: "BELI KOPI", cat: "godaan", color: "#a16207", dark: "#713f12", light: "#fef9c3", quote: "Kerjaan nggak jalan sebelum es kopi susu mendarat di meja." },
+      { label: "JAJAN KE WARNA", cat: "godaan", color: "#16a34a", dark: "#166534", light: "#dcfce7", quote: "Niatnya cuma beli minum di Warna, pulangnya bawa sekantong penuh." },
+      { label: "JAJAN DI MR. YOS", cat: "godaan", color: "#059669", dark: "#065f46", light: "#d1fae5", quote: "Susah banget nolak godaan jajan di Mr. Yos pas jam istirahat!" },
+      { label: "BELI KOPI STORIA", cat: "godaan", color: "#a16207", dark: "#713f12", light: "#fef9c3", quote: "Kerjaan nggak jalan sebelum Kopi Storia mendarat di meja." },
+      { label: "BELI KOPI JAGO", cat: "godaan", color: "#ca8a04", dark: "#854d0e", light: "#fef9c3", quote: "Begitu gerobak Kopi Jago lewat, langsung kompak satu divisi!" },
       { label: "NITIP JAJANAN", cat: "godaan", color: "#0d9488", dark: "#115e59", light: "#ccfbf1", quote: "Satu orang yang ke kantin, satu divisi ikutan titip." },
       { label: "NGEGOSIP", cat: "godaan", color: "#db2777", dark: "#831843", light: "#fce7f3", quote: "Info A1 di pantry selalu lebih cepat dari email pengumuman." },
       { label: "BENGONG", cat: "godaan", color: "#059669", dark: "#064e3b", light: "#d1fae5", quote: "Menatap layar kosong sambil memikirkan makna hidup." },
@@ -393,9 +398,7 @@
       { label: "MAIN GAME", cat: "godaan", color: "#6366f1", dark: "#3730a3", light: "#e0e7ff", quote: "Katanya cuma 1 match pas istirahat, eh malah push rank sampai sore." },
       { label: "ISI MINUM", cat: "godaan", color: "#0ea5e9", dark: "#0369a1", light: "#e0f2fe", quote: "Niatnya cuma isi botol di dispenser, malah sekalian ngobrol 20 menit." },
       { label: "FOTO SELFIE", cat: "godaan", color: "#ec4899", dark: "#9d174d", light: "#fce7f3", quote: "Cahaya jendela kantor lagi bagus banget, nggak mungkin dilewatin!" },
-      { label: "CURHAT", cat: "godaan", color: "#a855f7", dark: "#6b21a8", light: "#f3e8ff", quote: "Niatnya nanya soal kerjaan, ujung-ujungnya malah bahas isi hati." },
-      { label: "NONTON YOUTUBE", cat: "godaan", color: "#ef4444", dark: "#991b1b", light: "#fee2e2", quote: "Niatnya cari tutorial Excel, eh malah nyasar nonton podcast sampai sore." },
-      { label: "BUKA IDLIX", cat: "godaan", color: "#e11d48", dark: "#881337", light: "#ffe4e6", quote: "Baru mau klik satu episode drakor pas istirahat, tau-tau udah jam pulang!" }
+      { label: "CURHAT", cat: "godaan", color: "#a855f7", dark: "#6b21a8", light: "#f3e8ff", quote: "Niatnya nanya soal kerjaan, ujung-ujungnya malah bahas isi hati." }
     ];
 
     const CAT_BADGES = {
@@ -1268,6 +1271,251 @@
     // -------------------------------------------------------------------------
     // 7. HELPER & GRAFIS 2D CANVAS
     // -------------------------------------------------------------------------
+    function roundRectPath(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth) {
+      const words = String(text || "").split(" ");
+      const lines = [];
+      let current = "";
+      for (let i = 0; i < words.length; i++) {
+        const testLine = current ? `${current} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && current) {
+          lines.push(current);
+          current = words[i];
+        } else {
+          current = testLine;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function triggerGameOver(obstacleData) {
+      if (gameState === "GAMEOVER") return;
+      gameState = "GAMEOVER";
+      sessionFails++;
+      sfx.stopBGM();
+      sfx.playCrash();
+      spawnCrashParticles();
+
+      flashOverlay.classList.remove("hit-flash");
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add("hit-flash");
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
+      }
+      if (survivalSeconds > bestTimeSec) {
+        bestTimeSec = survivalSeconds;
+        localStorage.setItem(BEST_TIME_KEY, String(bestTimeSec));
+      }
+      if (currentLevelIdx > bestLevelIdx) {
+        bestLevelIdx = currentLevelIdx;
+        localStorage.setItem(BEST_LEVEL_IDX_KEY, String(bestLevelIdx));
+      }
+      syncHighScoreUI();
+
+      hitObstacleText.textContent = obstacleData ? obstacleData.label : "JATUH / TERBENTUR";
+      hitObstacleQuote.textContent = obstacleData ? `"${obstacleData.quote}"` : `"Lantai kantor memang keras, tapi hidup lebih keras."`;
+      finalTime.textContent = formatTimeMMSS(survivalSeconds);
+      finalLevel.textContent = `${CAREER_LEVELS[currentLevelIdx].icon} ${CAREER_LEVELS[currentLevelIdx].name}`;
+
+      // Atur tombol lanjut/ulang sesuai level & total gagal sesi ini
+      if (sessionFails >= 3) {
+        restartBtn.textContent = "😭 Mulai Dari Awal. Kamu Belum Siap Di Posisi Ini";
+        restartBtn.dataset.mode = "restart";
+      } else if (currentLevelIdx >= 1) {
+        restartBtn.textContent = "💪 Lanjut Aja, Gagal Itu Biasa!";
+        restartBtn.dataset.mode = "continue";
+      } else {
+        restartBtn.textContent = "💼 Ayo Kerja Lagi!";
+        restartBtn.dataset.mode = "restart";
+      }
+
+      hud.classList.add("hidden");
+      gameOverScreen.classList.remove("hidden");
+    }
+
+    function spawnPipe() {
+      const coinSpawnX = width + 20;
+      const hasCoinTooClose = bonusCoins.some((c) => Math.abs(c.x - coinSpawnX) < 120);
+      if (hasCoinTooClose) {
+        pipeSpawnTimer = 0.35;
+        return;
+      }
+
+      const floorY = height - GROUND_HEIGHT;
+      const minTop = 76;
+      const maxTop = Math.max(minTop + 20, floorY - PIPE_GAP_DEFAULT - 88);
+      const topHeight = minTop + Math.random() * (maxTop - minTop);
+
+      pipes.push({
+        x: coinSpawnX,
+        width: PIPE_WIDTH,
+        topHeight,
+        gap: PIPE_GAP_DEFAULT,
+        passed: false,
+        data: getNextObstacleData()
+      });
+    }
+
+    function spawnBonusCoin() {
+      const coinSpawnX = width + 40;
+      const hasPipeTooClose = pipes.some(
+        (p) => coinSpawnX > p.x - 120 && coinSpawnX < p.x + p.width + 120
+      );
+      if (hasPipeTooClose || pipeSpawnTimer < 0.45) {
+        coinSpawnTimer = 0.35;
+        return;
+      }
+
+      const floorY = height - GROUND_HEIGHT;
+      const safeY = 105 + Math.random() * Math.max(120, floorY - 220);
+      const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
+
+      bonusCoins.push({
+        x: coinSpawnX,
+        y: safeY,
+        radius: 18,
+        label
+      });
+    }
+
+    function update(rawDt) {
+      const dt = Math.min(rawDt, 0.05);
+      frameCount++;
+
+      // Kedip mata alami
+      player.blinkTimer += dt;
+      if (player.blinkTimer > 3.2) {
+        player.isBlinking = true;
+        if (player.blinkTimer > 3.35) {
+          player.isBlinking = false;
+          player.blinkTimer = 0;
+        }
+      }
+
+      // Animasi partikel
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Teks melayang
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (gameState !== "PLAYING") {
+        // Gerakan background pelan di layar awal
+        bgScrollFar = (bgScrollFar + 12 * dt) % 240;
+        bgScrollMid = (bgScrollMid + 26 * dt) % 180;
+        groundScroll = (groundScroll + 40 * dt) % 64;
+        if (gameState === "START") {
+          player.y = height * 0.48 + Math.sin(frameCount * 0.06) * 8;
+        }
+        return;
+      }
+
+      const speed = getCurrentSpeed();
+      bgScrollFar = (bgScrollFar + speed * 0.16 * dt) % 240;
+      bgScrollMid = (bgScrollMid + speed * 0.42 * dt) % 180;
+      groundScroll = (groundScroll + speed * dt) % 64;
+
+      // Update waktu bertahan & promosi jabatan
+      survivalSeconds += dt * (isFastMode ? 60 : 1);
+      if (survivalSeconds >= FINISH_TIME_SEC && finishLineX === null) {
+        finishLineX = width + 40;
+      }
+
+      const newLevelIdx = getCareerLevelIndex(survivalSeconds);
+      if (newLevelIdx > currentLevelIdx) {
+        currentLevelIdx = newLevelIdx;
+        showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
+      }
+      updateCareerHUD();
+
+      // Fisika pemain
+      player.vy += player.gravity * dt;
+      player.y += player.vy * dt;
+      player.rotation = Math.max(-0.45, Math.min(0.85, player.vy / 520));
+      player.tieWave = Math.max(0, player.tieWave - dt * 2.5);
+
+      // Spawn pipa (berhenti kalau garis finish sudah dekat)
+      if (finishLineX === null) {
+        pipeSpawnTimer -= dt;
+        if (pipeSpawnTimer <= 0) {
+          spawnPipe();
+          pipeSpawnTimer = getCurrentSpawnInterval();
+        }
+      } else {
+        finishLineX -= speed * dt;
+        if (finishLineX <= player.x) {
+          triggerVictory();
+          return;
+        }
+      }
+
+      // Spawn Koin Emas setiap 10 detik setelah mencapai Senior Staff
+      if (currentLevelIdx >= 1 && finishLineX === null) {
+        coinSpawnTimer -= dt;
+        if (coinSpawnTimer <= 0) {
+          coinSpawnTimer = 10;
+          spawnBonusCoin();
+        }
+      }
+
+      // Update & cek tabrakan Koin Emas (+5 detik progres waktu)
+      for (let i = bonusCoins.length - 1; i >= 0; i--) {
+        const c = bonusCoins[i];
+        c.x -= speed * dt;
+        const dist = Math.hypot(player.x - c.x, player.y - c.y);
+        if (dist < player.radius + c.radius + 4) {
+          survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 5);
+          const promotedIdx = getCareerLevelIndex(survivalSeconds);
+          if (promotedIdx > currentLevelIdx) {
+            currentLevelIdx = promotedIdx;
+            showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
+          } else {
+            sfx.playScore();
+          }
+          updateCareerHUD();
+          floatingTexts.push({
+            x: c.x,
+            y: c.y - 18,
+            text: c.label,
+            life: 1.2,
+            maxLife: 1.2
+          });
+          bonusCoins.splice(i, 1);
+          continue;
+        }
+        if (c.x < -80) bonusCoins.splice(i, 1);
+      }
+
+      // Update & cek tabrakan pipa
+      const floorY = height - GROUND_HEIGHT;
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= speed * dt;
+
         // Tambah skor jika berhasil melewati rintangan
         if (!p.passed && p.x + p.width < player.x - player.radius) {
           p.passed = true;
@@ -1294,9 +1542,25 @@
             });
           }
         }
+
+        // Cek tabrakan pemain dengan pipa atas / bawah
+        const hitX = player.x + player.radius - 4 > p.x && player.x - player.radius + 4 < p.x + p.width;
+        const hitTop = player.y - player.radius + 4 < p.topHeight;
+        const hitBottom = player.y + player.radius - 4 > p.topHeight + p.gap;
+        if (hitX && (hitTop || hitBottom)) {
+          triggerGameOver(p.data);
+          return;
+        }
+
+        if (p.x + p.width < -40) {
+          pipes.splice(i, 1);
+        }
       }
-      if (current) lines.push(current);
-      return lines;
+
+      // Cek jatuh ke lantai atau nabrak plafon
+      if (player.y + player.radius > floorY || player.y - player.radius < 0) {
+        triggerGameOver(null);
+      }
     }
 
     function drawOfficeBackground() {
