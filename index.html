@@ -353,8 +353,8 @@
       { label: "ANGKAT TELEPON", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Baru mau nyendok makan siang, eh telepon meja langsung bunyi!" },
       { label: "CUTI DI-REJECT BOS", cat: "bos", color: "#991b1b", dark: "#450a0a", light: "#fee2e2", quote: "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'" },
       { label: "DITEGUR BOS", cat: "bos", color: "#be123c", dark: "#881337", light: "#ffe4e6", quote: "Jantung langsung berasa mau pindah ke dengkul." },
-      { label: "DIPANGGIL KE RUANG MEETING B2 01", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua di B2 01." },
-      { label: "DIPANGGIL KE RUANG MEETING B2 02", cat: "bos", color: "#9a3412", dark: "#7c2d12", light: "#ffedd5", quote: "Aura tegangnya sudah kerasa dari depan pintu B2 02." },
+      { label: "MEETING DI B2 01", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua di B2 01." },
+      { label: "MEETING DI B2 02", cat: "bos", color: "#9a3412", dark: "#7c2d12", light: "#ffedd5", quote: "Aura tegangnya sudah kerasa dari depan pintu B2 02." },
       { label: "DIPANGGIL BOS", cat: "bos", color: "#dc2626", dark: "#7f1d1d", light: "#fee2e2", quote: "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'" },
 
       // Kategori: Kecelakaan & Drama Kantor (Biru / Teal)
@@ -442,6 +442,27 @@
         this.roomNoiseNode = null;
         this.chatterInterval = null;
       }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          if (!this.bgmGain && this.ctx) {
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.value = this.muted ? 0 : 0.75;
+            this.bgmGain.connect(this.ctx.destination);
+          }
+        } catch (err) {
+          // Abaikan jika browser memblokir AudioContext
+        }
+      }
+
       // Efek suara 1 tombol keyboard laptop (jernih tanpa noise panjang)
       playKeyClick(when) {
         if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
@@ -876,6 +897,29 @@
           gain.connect(this.ctx.destination);
           osc.start(now + idx * 0.065);
           osc.stop(now + idx * 0.065 + 0.18);
+        });
+      }
+
+      playCoin() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Efek "bling-bling" koin emas klasik (B5 -> E6)
+        const notes = [
+          { freq: 987.77, start: 0, dur: 0.085, vol: 0.18 },
+          { freq: 1318.51, start: 0.075, dur: 0.28, vol: 0.2 }
+        ];
+        notes.forEach((n) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
         });
       }
 
@@ -1530,12 +1574,14 @@
           if (promotedIdx > currentLevelIdx) {
             currentLevelIdx = promotedIdx;
             if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
+              sfx.playCoin();
               triggerVictory();
               return;
             }
+            sfx.playCoin();
             showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
           } else {
-            sfx.playScore();
+            sfx.playCoin();
           }
           updateCareerHUD();
           floatingTexts.push({
