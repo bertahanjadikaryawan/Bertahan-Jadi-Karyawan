@@ -3,14 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bertahan Jadi Karyawan</title>
-  <!-- Font Google: Plus Jakarta Sans untuk nuansa modern & jelas -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
+  <title>Flappy Karyawan - Bertahan Jadi Karyawan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap');
+
     * {
       box-sizing: border-box;
       user-select: none;
@@ -18,37 +15,36 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      min-height: 100dvh;
+      background: #0f172a;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
       touch-action: manipulation;
     }
 
-    /* Wadah game responsif */
-    #game-container {
+    #gameContainer {
       position: relative;
       width: 100%;
       max-width: 480px;
       height: 100dvh;
-      max-height: 820px;
-      background: #f5efe6;
+      max-height: 840px;
+      background: #bae6fd;
       overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
     }
 
     @media (min-width: 520px) and (min-height: 700px) {
-      #game-container {
+      #gameContainer {
         height: 92dvh;
-        border-radius: 24px;
-        border: 4px solid #334155;
+        border-radius: 28px;
+        border: 4px solid #0f172a;
       }
     }
 
@@ -59,159 +55,101 @@
       cursor: pointer;
     }
 
-    /* Animasi tombol bergaya game */
-    .game-btn {
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    .ctrl-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .game-btn:hover {
-      transform: translateY(-2px);
+    .ctrl-btn:hover {
+      transform: translateY(-1px);
     }
-    .game-btn:active {
+    .ctrl-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 #991b1b !important;
+      box-shadow: 0 1px 0 #0f172a !important;
     }
 
-    /* Animasi mengambang untuk judul */
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .float-soft {
-      animation: floatSoft 2.4s ease-in-out infinite;
-    }
-
-    /* Animasi pop-in untuk kartu game over */
     @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
+      0% { transform: scale(0.88); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .pop-in {
-      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
-    /* Efek flash merah tipis saat nabrak */
+    @keyframes promoSlide {
+      0% { transform: translate(-50%, -140%) scale(0.85); opacity: 0; }
+      15% { transform: translate(-50%, 0%) scale(1.04); opacity: 1; }
+      82% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -130%) scale(0.92); opacity: 0; }
+    }
+    .promo-show {
+      animation: promoSlide 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     @keyframes hitFlash {
-      0% { opacity: 0.65; }
+      0% { opacity: 0.55; }
       100% { opacity: 0; }
     }
     .hit-flash {
-      animation: hitFlash 0.35s ease-out forwards;
-    }
-
-    /* Animasi banner promosi jabatan */
-    @keyframes promoSlideDown {
-      0% { transform: translate(-50%, -140%) scale(0.85); opacity: 0; }
-      12% { transform: translate(-50%, 0%) scale(1.04); opacity: 1; }
-      18% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
-      85% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -120%) scale(0.92); opacity: 0; }
-    }
-    .promo-toast-show {
-      animation: promoSlideDown 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: hitFlash 0.3s ease-out forwards;
     }
   </style>
 </head>
 <body>
-
-  <!-- Kontainer Utama Game -->
-  <div id="game-container">
+  <div id="gameContainer">
     <!-- Canvas Permainan -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Overlay Flash saat tabrakan -->
+    <!-- Kilatan merah saat tabrakan -->
     <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-red-500 opacity-0 z-20"></div>
 
-    <!-- Banner Toast Promosi Jabatan -->
+    <!-- Banner Toast Promosi -->
     <div id="promoToast" class="hidden pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-sm">
-      <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-3 border-slate-900 rounded-2xl px-4 py-3 shadow-[0_8px_0_#0f172a] text-center">
+      <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-2 border-slate-900 rounded-2xl px-4 py-3 shadow-[0_8px_0_#0f172a] text-center">
         <div class="text-[11px] font-black uppercase tracking-widest text-amber-900">🎉 PROMOSI JABATAN! 🎉</div>
         <div id="promoToastText" class="text-base sm:text-lg font-black text-slate-900 leading-tight mt-0.5">
-          Sekarang kamu jadi Anak Baru!
+          Sekarang kamu jadi Senior Staff!
         </div>
       </div>
     </div>
 
-    <!-- HUD Atas (Muncul saat bermain) -->
-    <div id="hud" class="hidden pointer-events-none absolute top-0 left-0 right-0 z-10 p-3 sm:p-4 flex items-start justify-between gap-2">
-      <div class="flex flex-col gap-1.5 min-w-0 flex-1 max-w-[270px]">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="bg-slate-900/90 text-white border-2 border-slate-700 rounded-xl px-2.5 py-1 flex items-center gap-1.5 shadow-md">
-            <span id="hudCareerTopBadge" class="text-sm font-black truncate">💼 Staff</span>
+    <!-- HUD Atas (Sesuai Referensi) -->
+    <div id="hud" class="hidden pointer-events-none absolute top-0 left-0 right-0 z-20 p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Pil Gelap Level Karier -->
+          <div class="bg-[#1e293b] text-white border-2 border-slate-900 rounded-2xl px-3.5 py-1.5 shadow-[0_3px_0_#0f172a] flex items-center gap-1.5">
+            <span class="text-sm">💼</span>
+            <span id="careerBadge" class="text-xs sm:text-sm font-black truncate">Staff</span>
           </div>
-          <div id="fastBadge" class="hidden bg-purple-600 text-white border-2 border-slate-900 rounded-xl px-2 py-1 text-[10px] font-black uppercase shadow-sm">
-            ⚡ 60x
-          </div>
-          <div class="bg-amber-400 text-slate-900 border-2 border-slate-900 rounded-xl px-2.5 py-1 text-xs font-black tabular-nums shadow-sm">
-            ⭐ <span id="scoreDisplay">0</span>
-          </div>
-        </div>
-        <div class="bg-white/95 border-2 border-slate-900 rounded-xl px-2.5 py-1.5 shadow-md">
-          <div class="flex items-center justify-between gap-2 text-[10px] font-black text-slate-800">
-            <span id="hudCareerBadge" class="truncate">💼 Staff</span>
-            <span id="hudNextLevelTime" class="text-slate-500 shrink-0 hidden"></span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1 border border-slate-300">
-            <div id="careerProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-150" style="width: 0%;"></div>
+          <!-- Pil Kuning Bintang / Skor -->
+          <div class="bg-[#facc15] text-slate-900 border-2 border-slate-900 rounded-2xl px-3.5 py-1.5 shadow-[0_3px_0_#0f172a] flex items-center gap-1.5 tabular-nums">
+            <span class="text-sm">⭐</span>
+            <span id="scoreDisplay" class="text-xs sm:text-sm font-black">0</span>
           </div>
         </div>
-      </div>
-
-      <!-- Tombol Mute Suara -->
-      <button id="muteBtn" type="button" class="pointer-events-auto bg-white/90 hover:bg-white border-2 border-slate-900 rounded-xl p-2 shadow-md cursor-pointer shrink-0" aria-label="Toggle suara">
-        <span id="soundOnIcon" class="text-base leading-none block">🔊</span>
-        <span id="soundOffIcon" class="text-base leading-none hidden">🔇</span>
-      </button>
-    </div>
-
-    <!-- Kartu Memo Orientasi HR (Prolog Cerita Singkat) -->
-      <div id="introStoryCard" class="w-full max-w-sm bg-[#fffdf7] border-2 border-slate-900 rounded-2xl p-3.5 shadow-[0_6px_0_#0f172a] my-2 relative">
-        <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-2 mb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-base">🪪</span>
-            <div class="leading-tight">
-              <div class="text-[10px] font-black uppercase tracking-wider text-blue-700">Pengumuman</div>
-              <div class="text-xs font-extrabold text-slate-900">Hari Pertama Kerja</div>
-            </div>
-          </div>
-          <span class="bg-emerald-100 text-emerald-800 border border-emerald-500 text-[9px] font-black uppercase px-2 py-0.5 rounded-full -rotate-3">
-            ✓ Lulus Training
-          </span>
-        </div>
-        <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed">
-          Selamat! Kamu telah lulus dari <strong>Training Orientasi HR</strong> dan sekarang menjadi karyawan baru. Hari ini adalah hari pertamamu resmi bekerja sebagai <strong class="text-slate-900 bg-amber-200 px-1 rounded">Staff</strong>. Tugasmu cuma satu: bertahan dari drama kantor, hindari rintangan, dan naik jabatan setinggi-tingginya!
-        </p>
-      </div>
-
-      <div class="flex flex-col items-center gap-2 w-full max-w-xs mb-1">
-        <div class="bg-white/90 border-2 border-slate-800 rounded-2xl px-4 py-2 text-center shadow-md w-full">
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rekor Bertahan &amp; Karier</div>
-          <div class="text-lg font-black text-amber-600 tabular-nums">🏆 <span id="startHighTime">00:00</span> <span class="text-slate-400 font-bold text-sm">•</span> <span id="startHighLevel" class="text-slate-900 text-sm">Staff</span></div>
-        </div>
-
-        <button id="startBtn" class="game-btn w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#7f1d1d] tracking-wide cursor-pointer">
-          🚀 Mulai Hari Pertama
-        </button>
-
-        <div class="flex items-center justify-between w-full gap-2">
-          <!-- Toggle opsional Mode Cepat (Uji Coba 60x) -->
-          <label class="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white border border-slate-400 rounded-xl px-2.5 py-1.5 cursor-pointer shadow-sm transition flex-1 min-w-0">
-            <input type="checkbox" id="fastModeToggle" class="w-3.5 h-3.5 accent-purple-600 rounded cursor-pointer shrink-0" />
-            <span class="text-[10px] font-extrabold text-slate-700 truncate">Mode Cepat 60x</span>
-          </label>
-          <button id="toggleStoryBtn" type="button" class="bg-white/85 hover:bg-white border border-slate-400 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-blue-700 cursor-pointer shadow-sm transition whitespace-nowrap">
-            📖 Baca Ulang Cerita
+        <!-- Tombol Pause & Suara -->
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button id="pauseBtn" type="button" class="ctrl-btn bg-white hover:bg-slate-50 border-2 border-slate-900 rounded-xl w-9 h-9 flex items-center justify-center shadow-[0_3px_0_#0f172a] cursor-pointer text-sm" aria-label="Pause">⏸️</button>
+          <button id="muteBtn" type="button" class="ctrl-btn bg-white hover:bg-slate-50 border-2 border-slate-900 rounded-xl w-9 h-9 flex items-center justify-center shadow-[0_3px_0_#0f172a] cursor-pointer text-sm" aria-label="Toggle Suara">
+            <span id="soundIcon">🔊</span>
           </button>
         </div>
+      </div>
 
-        <div class="text-[11px] font-bold text-slate-800 bg-white/80 px-3 py-1.5 rounded-xl border border-slate-300 text-center w-full">
-          Tekan <span class="bg-slate-800 text-white px-1.5 py-0.5 rounded font-black text-[10px]">SPASI</span> / <span class="bg-slate-800 text-white px-1.5 py-0.5 rounded font-black text-[10px]">↑</span> atau <span class="underline">Ketuk Layar</span> untuk lompat
+      <!-- Kartu Putih Progres Karier -->
+      <div class="w-full max-w-[300px] bg-white/95 border-2 border-slate-900 rounded-2xl px-3 py-2 shadow-[0_3px_0_#0f172a]">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-black mb-1">
+          <span class="text-slate-900 truncate">💼 <span id="careerCurrentLabel">Staff</span></span>
+          <span class="text-slate-500 shrink-0">→ <span id="careerNextLabel">Senior Staff</span></span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <div id="careerProgressFill" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
         </div>
       </div>
     </div>
 
-    <!-- Pop-up Modal Cerita Singkat Awal (Orientasi HR) -->
-    <div id="storyModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/70 backdrop-blur-[3px]">
-      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
+    <!-- Pop-up Awal: Hari Pertama Kerja! -->
+    <div id="startScreen" class="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
         <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border-2 border-emerald-500 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
           ✓ Lulus Training Orientasi
         </span>
@@ -224,7 +162,7 @@
           </div>
         </div>
 
-        <div class="bg-amber-50/80 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 text-left">
+        <div class="bg-amber-50/90 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 text-left">
           <p class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed">
             Selamat! Kamu lulus dari <strong>Training Orientasi</strong> dan sekarang menjadi karyawan baru.
           </p>
@@ -233,52 +171,60 @@
           </p>
         </div>
 
-        <button id="modalStartWorkBtn" type="button" class="game-btn mt-4 w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#7f1d1d] tracking-wide cursor-pointer">
-          🚀 Mulai Kerja
+        <button id="startBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          💼 Mulai Kerja
         </button>
       </div>
     </div>
 
-    <!-- Layar Game Over -->
-    <div id="gameOverScreen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-5 bg-slate-950/60 backdrop-blur-[3px]">
-      <div class="pop-in w-full max-w-sm bg-[#fffdf9] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
-        <h2 class="text-2xl font-black text-slate-900 leading-tight">
-          Kamu Gugur di Kantor!
-        </h2>
+    <!-- Pop-up Pause -->
+    <div id="pauseModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+      <div class="pop-in w-full max-w-xs bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <div class="text-4xl mb-1">☕</div>
+        <h2 class="text-xl font-black text-slate-900">Istirahat Sebentar!</h2>
+        <p class="text-xs font-semibold text-slate-600 mt-1">Game sedang dijeda. Ambil kopi dulu biar makin fokus!</p>
+        <button id="resumeBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-base py-3 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#065f46] cursor-pointer">
+          ▶️ Lanjutkan
+        </button>
+        <button id="pauseRestartBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          🔄 Ulang Dari Staff
+        </button>
+      </div>
+    </div>
 
-        <!-- Nama rintangan penyebab kalah -->
-        <div class="mt-3 bg-slate-100 border-2 border-slate-800 rounded-2xl p-3">
-          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kalah karena:</div>
-          <div id="hitObstacleText" class="text-lg sm:text-xl font-black text-red-600 leading-snug mt-0.5 break-words">
-            REVISI
+    <!-- Pop-up Game Over: Kena Drama Kantor! -->
+    <div id="gameOverScreen" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf9] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <h2 id="gameOverTitle" class="text-2xl font-black text-slate-900 leading-tight">Kena Drama Kantor!</h2>
+
+        <div id="hitObstacleBox" class="mt-3 bg-slate-100 border-2 border-slate-800 rounded-2xl p-3">
+          <div id="hitObstacleText" class="text-lg sm:text-xl font-black text-red-600 leading-snug break-words">
+            REVISI LAPORAN
           </div>
           <p id="hitObstacleQuote" class="text-xs font-semibold text-slate-600 italic mt-1.5">
-            "Baru juga mau pulang, eh disuruh revisi dari awal!"
+            "Klien bilang: 'Bikin kayak tadi, tapi beda banget ya!'"
           </p>
         </div>
 
-        <!-- Ringkasan Waktu & Level Karier -->
-        <div class="grid grid-cols-1 gap-2.5 mt-3.5">
-          <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl py-2 px-2">
-            <div class="text-[10px] font-extrabold uppercase text-amber-700">Waktu Bertahan</div>
-            <div id="finalTime" class="text-xl font-black text-slate-900 tabular-nums">00:00</div>
-            <div id="finalLevel" class="text-[10px] font-extrabold text-amber-800 mt-0.5 truncate">Staff</div>
-          </div>
+        <div class="mt-3.5 bg-amber-50 border-2 border-amber-400 rounded-2xl py-2.5 px-2">
+          <div class="text-[10px] font-extrabold uppercase text-amber-700">Waktu Bertahan</div>
+          <div id="finalTime" class="text-xl font-black text-slate-900 tabular-nums">00:00</div>
+          <div id="finalLevel" class="text-[11px] font-extrabold text-amber-800 mt-0.5 truncate">💼 Staff</div>
         </div>
 
-        <button id="restartBtn" class="game-btn mt-3.5 w-full bg-red-600 hover:bg-red-500 text-white font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#7f1d1d] cursor-pointer">
+        <button id="restartBtn" type="button" class="ctrl-btn mt-3.5 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#065f46] cursor-pointer">
           💼 Ayo Kerja Lagi!
         </button>
 
-        <button id="resignBtn" type="button" class="game-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-base py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+        <button id="resignBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-base py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
           👋 Resign Aja Deh!
         </button>
       </div>
     </div>
 
-    <!-- Pop-up Modal Surat Cinta Dari HR (Saat pilih Resign) -->
-    <div id="resignModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
-      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
+    <!-- Pop-up Surat Cinta Dari HR -->
+    <div id="resignModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
         <div class="flex items-center justify-center gap-2.5 mb-3">
           <span class="w-11 h-11 rounded-2xl bg-pink-100 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-sm">💌</span>
           <div class="text-left leading-tight">
@@ -286,26 +232,20 @@
             <h2 class="text-xl font-black text-slate-900">Surat Cinta Dari HR</h2>
           </div>
         </div>
-
         <div class="bg-pink-50/80 border-2 border-dashed border-pink-400 rounded-2xl p-4 text-center">
           <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
             "Makasih donat J.CO-nya ya. Semoga sukses di tempat barumu. See you on top!"
           </p>
         </div>
-
-        <button id="closeResignBtn" type="button" class="game-btn mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-base py-3 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#334155] cursor-pointer">
+        <button id="closeResignBtn" type="button" class="ctrl-btn mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-base py-3 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#334155] cursor-pointer">
           🏠 Kembali ke Awal
         </button>
       </div>
     </div>
 
-    <!-- Pop-up Modal Kemenangan (Berhasil mencapai level Vice President) -->
-    <div id="victoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-slate-950/75 backdrop-blur-[3px]">
-      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center relative">
-        <span class="inline-flex items-center gap-1 bg-amber-300 text-slate-900 border-2 border-slate-900 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full -rotate-2 mb-2">
-          👑 Tamat • Vice President
-        </span>
-
+    <!-- Pop-up Vice President -->
+    <div id="victoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
         <div class="flex items-center justify-center gap-2.5 mb-3">
           <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">🏆</span>
           <div class="text-left leading-tight">
@@ -313,1929 +253,1355 @@
             <h2 class="text-xl font-black text-slate-900">Level Tertinggi!</h2>
           </div>
         </div>
-
         <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-500 rounded-2xl p-4 text-center">
-          <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
-            "Selamat! Kamu berhasil mencapai level karier tertinggi menjadi Vice President. Keren, gajimu udah gede banget nih!"
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-relaxed">
+            Selamat! Kamu berhasil mencapai level karier tertinggi. Keren, gajimu udah gede banget nih!
+          </p>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-relaxed mt-2">
+            Tapi, ada kabar baik. CEO merekomendasikan kamu menjadi Direktur, gas nggak?
           </p>
         </div>
+        <button id="becomeDirectorBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          Gas, Jadi Direktur!
+        </button>
+        <button id="declineDirectorBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          Nggak dulu deh, udah gede juga gajinya
+        </button>
+      </div>
+    </div>
 
-        <button id="victoryRestartBtn" type="button" class="game-btn mt-4 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
-          🎉 Main Lagi Dari Awal
+    <!-- Pop-up Finish Direktur -->
+    <div id="directorFinishModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">🏁</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Direktur</div>
+            <h2 class="text-xl font-black text-slate-900">Direktur Berbakat!</h2>
+          </div>
+        </div>
+        <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-500 rounded-2xl p-4 text-center">
+          <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
+            Luar biasa! Kamu berbakat banget jadi Direktur. Apakah kamu sudah siap jadi CEO dan bikin perusahaan sendiri?
+          </p>
+        </div>
+        <button id="readyCeoBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          Siap Jadi CEO!
+        </button>
+        <button id="retireBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          Nggak dulu deh, uang pensiun sudah terjamin
+        </button>
+      </div>
+    </div>
+
+    <!-- Pop-up Pesan Dari CEO -->
+    <div id="ceoMessageModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">💼</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Pesan Dari CEO</div>
+            <h2 class="text-xl font-black text-slate-900">Saatnya Jadi CEO!</h2>
+          </div>
+        </div>
+        <div class="bg-amber-50/90 border-2 border-dashed border-amber-400 rounded-2xl p-4 text-left">
+          <p class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-relaxed">
+            Kamu berbakat banget jadi Direktur! Terima kasih ya sudah ikut membangun perusahaan ini. Kamu sudah layak jadi CEO, tapi ingat kamu harus punya modal. Kalau uangmu kurang, carilah investor supaya uangnya tambah banyak.
+          </p>
+          <p class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-relaxed mt-2">
+            Oh iya, kalau suatu saat mau kembali lagi, perusahaan ini terbuka untukmu. Semoga sukses!
+          </p>
+        </div>
+        <button id="collectMoneyBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          Ayo, Kumpulin Uang!
+        </button>
+        <button id="stayEmployeeBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          Jadi karyawan aja, takut gagal jadi CEO
+        </button>
+      </div>
+    </div>
+
+    <!-- Pop-up Kemenangan CEO (100 Koin Terkumpul) -->
+    <div id="ceoVictoryModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">👑</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Modal Terkumpul!</div>
+            <h2 class="text-xl font-black text-slate-900">Resmi Jadi CEO!</h2>
+          </div>
+        </div>
+        <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-500 rounded-2xl p-4 text-center">
+          <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed">
+            Selamat! Kamu memang cocok jadi CEO di dunia game. Semoga di dunia nyata juga bisa jadi CEO ya.
+          </p>
+        </div>
+        <button id="ceoRestartBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          TAMAT
         </button>
       </div>
     </div>
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * BERTAHAN JADI KARYAWAN - Flappy Bird Kantor Indonesia
-     * =========================================================================
-     * Berisi seluruh logika game, grafis 2D Canvas, background kantor parallax,
-     * 24 rintangan khas kantor, sistem suara Web Audio API, dan penyimpanan rekor.
-     */
-
-    // -------------------------------------------------------------------------
-    // 1. KONFIGURASI & DAFTAR 43 RINTANGAN KANTOR
-    // -------------------------------------------------------------------------
-    const OBSTACLES_DATA = [
-      // Kategori: Kerja & Bos (Merah / Oranye)
-      { label: "REVISI LAPORAN", cat: "kerja", color: "#dc2626", dark: "#991b1b", light: "#fee2e2", quote: "Klien bilang: 'Bikin kayak tadi, tapi beda banget ya!'" },
-      { label: "BIKIN LAPORAN BULANAN", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Data sebulan penuh baru dicari di hari terakhir!" },
-      { label: "BIKIN LAPORAN MINGGUAN", cat: "kerja", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Perasaan baru kemarin Jumat, eh sudah bikin laporan lagi." },
-      { label: "DEADLINE REPORT", cat: "kerja", color: "#ea580c", dark: "#9a3412", light: "#ffedd5", quote: "Jam 4 sore baru dikasih tugas, dikumpul jam 5!" },
-      { label: "LEMBUR", cat: "kerja", color: "#b91c1c", dark: "#7f1d1d", light: "#fee2e2", quote: "Yang dibayar cuma ucapan 'Terima kasih atas kerja kerasnya'." },
-      { label: "MEETING", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Padahal isinya cukup dikirim lewat satu chat singkat." },
-      { label: "MEETING DI GRAHA", cat: "kerja", color: "#b45309", dark: "#78350f", light: "#fef3c7", quote: "Jalan jauh-jauh ke Graha, eh meetingnya cuma 10 menit." },
-      { label: "MEETING DI CARDIG", cat: "kerja", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Siap-siap bawa laptop & charger sebelum merapat ke Cardig!" },
-      { label: "IKUT MEETING ZOOM", cat: "kerja", color: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", quote: "Muka kelihatan serius, padahal bawahnya pakai celana tidur!" },
-      { label: "ANGKAT TELEPON", cat: "kerja", color: "#d97706", dark: "#92400e", light: "#fef3c7", quote: "Baru mau nyendok makan siang, eh telepon meja langsung bunyi!" },
-      { label: "CUTI DI-REJECT BOS", cat: "bos", color: "#991b1b", dark: "#450a0a", light: "#fee2e2", quote: "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'" },
-      { label: "DITEGUR BOS", cat: "bos", color: "#be123c", dark: "#881337", light: "#ffe4e6", quote: "Jantung langsung berasa mau pindah ke dengkul." },
-      { label: "MEETING DI B2 01", cat: "bos", color: "#c2410c", dark: "#7c2d12", light: "#ffedd5", quote: "Rasanya seperti mau sidang skripsi babak kedua di B2 01." },
-      { label: "MEETING DI B2 02", cat: "bos", color: "#9a3412", dark: "#7c2d12", light: "#ffedd5", quote: "Aura tegangnya sudah kerasa dari depan pintu B2 02." },
-      { label: "DIPANGGIL BOS", cat: "bos", color: "#dc2626", dark: "#7f1d1d", light: "#fee2e2", quote: "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'" },
-
-      // Kategori: Kecelakaan & Drama Kantor (Biru / Teal)
-      { label: "MINUMAN JATOH", cat: "sial", color: "#0284c7", dark: "#075985", light: "#e0f2fe", quote: "Es kopi susu kesayangan tumpah tepat di atas keyboard." },
-      { label: "AC BOCOR", cat: "sial", color: "#0891b2", dark: "#155e75", light: "#cffafe", quote: "Kerja sambil sensasi air terjun tepat di atas meja." },
-      { label: "KEPELESET DI TANGGA", cat: "sial", color: "#0d9488", dark: "#115e59", light: "#ccfbf1", quote: "Yang sakit badannya dikit, yang malu seumur hidup." },
-      { label: "MULES", cat: "sial", color: "#4f46e5", dark: "#312e81", light: "#e0e7ff", quote: "Selalu menyerang di momen paling tidak tepat: saat presentasi." },
-      { label: "KEBELET BUANG AIR", cat: "sial", color: "#0e7490", dark: "#155e75", light: "#cffafe", quote: "Pas lagi genting-gentingnya, eh toilet kantor malah penuh antre!" },
-      { label: "LAPTOP NGEHANG", cat: "sial", color: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", quote: "Not Responding saat file laporan belum di-Ctrl+S!" },
-      { label: "PULPEN ILANG", cat: "sial", color: "#0369a1", dark: "#0c4a6e", light: "#e0f2fe", quote: "Padahal baru ditaruh di meja sedetik yang lalu." },
-      { label: "KEYBOARD RUSAK", cat: "sial", color: "#334155", dark: "#0f172a", light: "#f1f5f9", quote: "Tombol Enter mendadak nggak mau diajak kerja sama." },
-      { label: "MOUSE RUSAK", cat: "sial", color: "#475569", dark: "#1e293b", light: "#f1f5f9", quote: "Mau klik satu kali, malah double click nutup semua tab." },
-
-      // Kategori: Godaan & Distraksi (Hijau / Ungu / Pink)
-      { label: "DIAJAK NONGKRONG", cat: "godaan", color: "#7c3aed", dark: "#4c1d95", light: "#ede9fe", quote: "Katanya 'cuma sebentar ngopi', pulangnya tengah malam." },
-      { label: "SEBAT", cat: "godaan", color: "#64748b", dark: "#334155", light: "#f1f5f9", quote: "Niatnya 5 menit cari inspirasi, eh malah ngobrol sejam." },
-      { label: "JAJAN KE WARNA", cat: "godaan", color: "#16a34a", dark: "#166534", light: "#dcfce7", quote: "Niatnya cuma beli minum di Warna, pulangnya bawa sekantong penuh." },
-      { label: "JAJAN DI MR. YOS", cat: "godaan", color: "#059669", dark: "#065f46", light: "#d1fae5", quote: "Susah banget nolak godaan jajan di Mr. Yos pas jam istirahat!" },
-      { label: "BELI KOPI STORIA", cat: "godaan", color: "#a16207", dark: "#713f12", light: "#fef9c3", quote: "Kerjaan nggak jalan sebelum Kopi Storia mendarat di meja." },
-      { label: "BELI KOPI JAGO", cat: "godaan", color: "#ca8a04", dark: "#854d0e", light: "#fef9c3", quote: "Begitu gerobak Kopi Jago lewat, langsung kompak satu divisi!" },
-      { label: "NITIP JAJANAN", cat: "godaan", color: "#0d9488", dark: "#115e59", light: "#ccfbf1", quote: "Satu orang yang ke kantin, satu divisi ikutan titip." },
-      { label: "NGEGOSIP", cat: "godaan", color: "#db2777", dark: "#831843", light: "#fce7f3", quote: "Info A1 di pantry selalu lebih cepat dari email pengumuman." },
-      { label: "BENGONG", cat: "godaan", color: "#059669", dark: "#064e3b", light: "#d1fae5", quote: "Menatap layar kosong sambil memikirkan makna hidup." },
-      { label: "BALESIN WHATSAPP", cat: "godaan", color: "#22c55e", dark: "#15803d", light: "#dcfce7", quote: "Niat balas chat kerjaan, malah keasikan di grup keluarga." },
-      { label: "MAIN INSTAGRAM", cat: "godaan", color: "#e11d48", dark: "#9f1239", light: "#ffe4e6", quote: "Cuma mau cek 1 story, tiba-tiba sudah 2 jam berlalu." },
-      { label: "MAIN TIKTOK", cat: "godaan", color: "#9333ea", dark: "#581c87", light: "#f3e8ff", quote: "FYP terlalu seru, kerjaan langsung terlupakan!" },
-      { label: "CHECKOUT SHOPEE", cat: "godaan", color: "#f97316", dark: "#9a3412", light: "#ffedd5", quote: "Gaji belum turun, tapi promo tanggal kembar sudah manggil!" },
-      { label: "DENGERIN LAGU", cat: "godaan", color: "#8b5cf6", dark: "#5b21b6", light: "#ede9fe", quote: "Keasikan karaoke dalam hati, nggak dengar pas dipanggil bos." },
-      { label: "NGEWAR TIKET KONSER", cat: "godaan", color: "#db2777", dark: "#831843", light: "#fce7f3", quote: "Kerjaan di-pending dulu, yang penting dapat tiket VIP baris depan!" },
-      { label: "MAIN GAME", cat: "godaan", color: "#6366f1", dark: "#3730a3", light: "#e0e7ff", quote: "Katanya cuma 1 match pas istirahat, eh malah push rank sampai sore." },
-      { label: "ISI MINUM", cat: "godaan", color: "#0ea5e9", dark: "#0369a1", light: "#e0f2fe", quote: "Niatnya cuma isi botol di dispenser, malah sekalian ngobrol 20 menit." },
-      { label: "FOTO SELFIE", cat: "godaan", color: "#ec4899", dark: "#9d174d", light: "#fce7f3", quote: "Cahaya jendela kantor lagi bagus banget, nggak mungkin dilewatin!" },
-      { label: "CURHAT", cat: "godaan", color: "#a855f7", dark: "#6b21a8", light: "#f3e8ff", quote: "Niatnya nanya soal kerjaan, ujung-ujungnya malah bahas isi hati." }
-    ];
-
-    const CAT_BADGES = {
-      kerja:  { text: "🚨 TEKANAN KERJA", bg: "#dc2626", fg: "#ffffff" },
-      bos:    { text: "👔 SP 1 DARI BOS", bg: "#991b1b", fg: "#ffffff" },
-      sial:   { text: "💦 DRAMA KANTOR",  bg: "#0284c7", fg: "#ffffff" },
-      godaan: { text: "✨ KENA GODAAN!",  bg: "#7c3aed", fg: "#ffffff" }
-    };
-
-    // Daftar Level Karier berdasarkan waktu bertahan hidup (dalam detik)
-    const FINISH_TIME_SEC = 420; // 7 menit
-    const CAREER_LEVELS = [
-      { minSec: 0,   name: "Staff",           icon: "💼", speedMult: 1.00 }, // 0 - 30 detik
-      { minSec: 30,  name: "Senior Staff",    icon: "💻", speedMult: 1.12 }, // 30 detik - 1 menit
-      { minSec: 60,  name: "Supervisor",      icon: "📋", speedMult: 1.24 }, // 1 - 2 menit
-      { minSec: 120, name: "Manager",         icon: "📊", speedMult: 1.38 }, // 2 - 3 menit
-      { minSec: 180, name: "General Manager", icon: "🏢", speedMult: 1.52 }, // 3 - 5 menit
-      { minSec: 300, name: "Vice President",  icon: "👑", speedMult: 1.65 }  // 5 - 7 menit (Finish)
-    ];
-
-    function getCurrentSpeed() {
-      const mult = CAREER_LEVELS[currentLevelIdx]?.speedMult || 1;
-      return PIPE_SPEED * mult;
-    }
-
-    function getCurrentSpawnInterval() {
-      const mult = CAREER_LEVELS[currentLevelIdx]?.speedMult || 1;
-      return PIPE_SPAWN_INTERVAL / mult;
-    }
-
-    function getCareerLevelIndex(totalSeconds) {
-      let idx = 0;
-      for (let i = 0; i < CAREER_LEVELS.length; i++) {
-        if (totalSeconds >= CAREER_LEVELS[i].minSec) {
-          idx = i;
-        }
-      }
-      return idx;
-    }
-
-    // -------------------------------------------------------------------------
-    // 2. SISTEM SUARA RETRO (Web Audio API - Tanpa File Eksternal)
-    // -------------------------------------------------------------------------
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API - BGM Santai + SFX Lompat, Koin, Tabrak)
+    // =========================================================================
     class SoundFX {
       constructor() {
         this.ctx = null;
         this.muted = false;
-        this.bgmTimer = null;
-        this.typingTimer = null;
-        this.bgmPlaying = false;
         this.bgmGain = null;
-        this.roomNoiseNode = null;
-        this.chatterInterval = null;
+        this.bgmTimer = null;
+        this.chordIdx = 0;
+        this.stepIdx = 0;
+        this.activeTempoMs = 0;
       }
 
       init() {
         try {
           if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            this.ctx = new AudioCtx();
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              this.ctx = new AC();
+              this.bgmGain = this.ctx.createGain();
+              this.bgmGain.gain.value = this.muted ? 0 : 0.25;
+              this.bgmGain.connect(this.ctx.destination);
+            }
           }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
-          }
-          if (!this.bgmGain && this.ctx) {
-            this.bgmGain = this.ctx.createGain();
-            this.bgmGain.gain.value = this.muted ? 0 : 0.75;
-            this.bgmGain.connect(this.ctx.destination);
-          }
-        } catch (err) {
-          // Abaikan jika browser memblokir AudioContext
-        }
-      }
-
-      // Efek suara 1 tombol keyboard laptop (jernih tanpa noise panjang)
-      playKeyClick(when) {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const t = when ?? this.ctx.currentTime;
-
-        // Thock/tack mekanis lembut dari oscillator pendek
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        const baseFreq = 340 + Math.random() * 260;
-        osc.frequency.setValueAtTime(baseFreq, t);
-        osc.frequency.exponentialRampToValueAtTime(95, t + 0.024);
-
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.095 + Math.random() * 0.04, t + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
-
-        osc.connect(gain);
-        gain.connect(this.bgmGain);
-        osc.start(t);
-        osc.stop(t + 0.032);
-      }
-
-      // Runtutan suara orang ketik di laptop (burst beberapa kata + jeda napas)
-      playLaptopTypingBurst() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        const strokes = 5 + Math.floor(Math.random() * 9);
-        let cursor = 0;
-
-        for (let i = 0; i < strokes; i++) {
-          this.playKeyClick(now + cursor);
-          const isSpace = Math.random() < 0.18;
-          cursor += isSpace
-            ? 0.14 + Math.random() * 0.09
-            : 0.055 + Math.random() * 0.075;
-        }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        } catch (e) {}
       }
 
       toggleMute() {
         this.muted = !this.muted;
         if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.75, this.ctx.currentTime, 0.08);
+          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.25, this.ctx.currentTime, 0.05);
         }
         return this.muted;
       }
 
-      // Membuat buffer white noise pendek untuk simulasi suara kantor
-      createNoiseBuffer(durationSec = 2) {
-        const sampleRate = this.ctx.sampleRate;
-        const buffer = this.ctx.createBuffer(1, sampleRate * durationSec, sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        return buffer;
-      }
-
-      // Efek suara 1 tombol keyboard
-      playKeyClick(when) {
-        if (!this.ctx || !this.bgmGain) return;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.createNoiseBuffer(0.04);
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1800 + Math.random() * 1400;
-        filter.Q.value = 2.5;
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(0.11 + Math.random() * 0.06, when + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.035);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.bgmGain);
-        src.start(when);
-        src.stop(when + 0.04);
-      }
-
-      // Efek gumaman orang ngobrol di kejauhan
-      playDistantChatter(pitchShift = 0, volumeBoost = 1) {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        const syllables = 4 + Math.floor(Math.random() * 6);
-        for (let i = 0; i < syllables; i++) {
-          const t = now + i * (0.12 + Math.random() * 0.08);
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.createNoiseBuffer(0.22);
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(Math.max(180, 290 + pitchShift + Math.random() * 480), t);
-          filter.Q.value = 3.8;
-
-          const gain = this.ctx.createGain();
-          const peak = (0.095 + Math.random() * 0.055) * volumeBoost;
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(peak, t + 0.035);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.bgmGain);
-          src.start(t);
-          src.stop(t + 0.2);
-        }
-      }
-
-      // Efek diskusi kelompok (2-3 orang saling sahut-menyahut)
-      playGroupDiscussion() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const speakers = 2 + (Math.random() > 0.45 ? 1 : 0);
-        for (let s = 0; s < speakers; s++) {
-          const delayMs = s * (160 + Math.random() * 220);
-          const pitchShift = s === 0 ? -90 : (s === 1 ? 140 : 40);
-          setTimeout(() => {
-            if (this.bgmPlaying) {
-              this.playDistantChatter(pitchShift, 1.05);
-            }
-          }, delayMs);
-        }
-      }
-
-      // Efek notifikasi chat kantor pelan di kejauhan
-      playDistantPing() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.setValueAtTime(1174.66, now + 0.08);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-        osc.connect(gain);
-        gain.connect(this.bgmGain);
-        osc.start(now);
-        osc.stop(now + 0.28);
-      }
-
-      // Efek denting sendok / cangkir keramik di pantry
-      playPantryClink() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        const hits = 2 + Math.floor(Math.random() * 2);
-        for (let i = 0; i < hits; i++) {
-          const t = now + i * (0.09 + Math.random() * 0.08);
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(2200 + Math.random() * 1100, t);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.065 + Math.random() * 0.03, t + 0.004);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-          osc.connect(gain);
-          gain.connect(this.bgmGain);
-          osc.start(t);
-          osc.stop(t + 0.17);
-        }
-      }
-
-      // Efek suara air galon / dispenser (tuang air + blub-blub)
-      playWaterCooler() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-
-        // 1. Aliran air mengalir ke gelas
-        const pourDur = 0.55 + Math.random() * 0.35;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.createNoiseBuffer(pourDur);
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(900, now);
-        filter.frequency.exponentialRampToValueAtTime(1600, now + pourDur);
-        filter.Q.value = 1.6;
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.075, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + pourDur);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.bgmGain);
-        src.start(now);
-        src.stop(now + pourDur);
-
-        // 2. Bunyi gelembung galon (blub-blub)
-        const glugs = 2 + Math.floor(Math.random() * 2);
-        for (let i = 0; i < glugs; i++) {
-          const t = now + 0.15 + i * 0.22;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(280 + Math.random() * 60, t);
-          osc.frequency.exponentialRampToValueAtTime(520 + Math.random() * 90, t + 0.09);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.08, t + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-          osc.connect(g);
-          g.connect(this.bgmGain);
-          osc.start(t);
-          osc.stop(t + 0.12);
-        }
-      }
-
-      // Efek suara klik mouse
-      playMouseClick(when) {
-        if (!this.ctx || !this.bgmGain) return;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.createNoiseBuffer(0.02);
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "highpass";
-        filter.frequency.value = 2400;
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(0.09, when + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.018);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.bgmGain);
-        src.start(when);
-        src.stop(when + 0.02);
-      }
-
-      // Efek suara kertas dibalik / dokumen digeser
-      playPaperRustle() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.createNoiseBuffer(0.28);
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1400, now);
-        filter.frequency.exponentialRampToValueAtTime(2800, now + 0.25);
-        filter.Q.value = 1.8;
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.07, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.bgmGain);
-        src.start(now);
-        src.stop(now + 0.28);
-      }
-
-      // Efek dering telepon kantor pelan di kejauhan
-      playOfficePhone() {
-        if (!this.ctx || !this.bgmGain || !this.bgmPlaying) return;
-        const now = this.ctx.currentTime;
-        for (let r = 0; r < 2; r++) {
-          const t = now + r * 0.28;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(1250, t);
-          osc.frequency.setValueAtTime(1050, t + 0.08);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.035, t + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-          osc.connect(gain);
-          gain.connect(this.bgmGain);
-          osc.start(t);
-          osc.stop(t + 0.24);
-        }
-      }
-
       startBGM() {
         this.init();
-        if (!this.ctx || this.bgmPlaying) return;
-        this.bgmPlaying = true;
+        if (!this.ctx) return;
 
-        // 1. Musik latar santai (lo-fi relax electric piano chord progression) - pengganti suara AC
-        const chords = [
-          [261.63, 329.63, 392.00, 493.88], // Cmaj7
-          [220.00, 261.63, 329.63, 392.00], // Am7
-          [174.61, 220.00, 261.63, 329.63], // Fmaj7
-          [196.00, 246.94, 293.66, 349.23]  // G7
+        const tensionTier = isCeoMode
+          ? 7
+          : (isDirectorMode ? 6 : Math.min(CAREER_LEVELS.length - 1, careerIndex));
+
+        const tempoMs = Math.max(210, 480 - tensionTier * 38);
+        if (this.bgmTimer && this.activeTempoMs === tempoMs) return;
+        this.stopBGM();
+        this.activeTempoMs = tempoMs;
+
+        const progressions = [
+          [
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 329.63],
+            [196.00, 246.94, 293.66, 392.00]
+          ],
+          [
+            [261.63, 329.63, 392.00, 523.25],
+            [246.94, 311.13, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 440.00],
+            [196.00, 246.94, 349.23, 392.00]
+          ],
+          [
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 349.23],
+            [196.00, 246.94, 293.66, 392.00],
+            [207.65, 261.63, 311.13, 415.30]
+          ],
+          [
+            [220.00, 311.13, 392.00, 466.16],
+            [196.00, 293.66, 349.23, 440.00],
+            [174.61, 261.63, 311.13, 392.00],
+            [164.81, 246.94, 329.63, 392.00]
+          ],
+          [
+            [293.66, 349.23, 440.00, 523.25],
+            [277.18, 329.63, 415.30, 523.25],
+            [261.63, 311.13, 392.00, 493.88],
+            [246.94, 293.66, 369.99, 466.16]
+          ],
+          [
+            [329.63, 392.00, 493.88, 622.25],
+            [311.13, 369.99, 466.16, 587.33],
+            [293.66, 349.23, 440.00, 554.37],
+            [277.18, 329.63, 415.30, 523.25]
+          ],
+          [
+            [349.23, 415.30, 523.25, 659.25],
+            [329.63, 415.30, 493.88, 622.25],
+            [311.13, 392.00, 466.16, 587.33],
+            [293.66, 369.99, 440.00, 554.37]
+          ],
+          [
+            [392.00, 466.16, 587.33, 739.99],
+            [369.99, 440.00, 554.37, 698.46],
+            [349.23, 415.30, 523.25, 659.25],
+            [329.63, 415.30, 493.88, 659.25]
+          ]
         ];
-        const melodyNotes = [523.25, 587.33, 659.25, 587.33, 493.88, 523.25, 440.00, 392.00];
-        let chordIdx = 0;
 
-        const playRelaxChord = () => {
-          if (!this.bgmPlaying || !this.ctx || !this.bgmGain) return;
+        const playStep = () => {
+          if (this.muted || !this.ctx || gameState !== "PLAYING") return;
           const now = this.ctx.currentTime;
-          const chord = chords[chordIdx % chords.length];
-          chordIdx++;
+          const tier = isCeoMode
+            ? 7
+            : (isDirectorMode ? 6 : Math.min(CAREER_LEVELS.length - 1, careerIndex));
+          const chords = progressions[tier] || progressions[0];
+          const barIdx = Math.floor(this.stepIdx / 4) % chords.length;
+          const beatInBar = this.stepIdx % 4;
+          const chord = chords[barIdx];
 
-          chord.forEach((freq, i) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          // Bass / pulse yang makin tegas di level tinggi
+          const bassOsc = this.ctx.createOscillator();
+          const bassGain = this.ctx.createGain();
+          bassOsc.type = tier >= 4 ? "sawtooth" : "triangle";
+          const bassFreq = beatInBar === 3 && tier >= 2 ? chord[0] * 1.5 : chord[0] * 0.5;
+          bassOsc.frequency.setValueAtTime(bassFreq, now);
+          bassGain.gain.setValueAtTime(0.001, now);
+          bassGain.gain.linearRampToValueAtTime(0.09 + tier * 0.012, now + 0.02);
+          bassGain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.9);
+          bassOsc.connect(bassGain);
+          bassGain.connect(this.bgmGain);
+          bassOsc.start(now);
+          bassOsc.stop(now + (tempoMs / 1000) * 0.95);
 
-            gain.gain.setValueAtTime(0.0001, now + i * 0.06);
-            gain.gain.linearRampToValueAtTime(0.048, now + i * 0.06 + 0.12);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.75);
+          // Nada melodi / arp menegangkan
+          const noteFreq = chord[(beatInBar + (tier >= 3 ? 1 : 0)) % chord.length] * (beatInBar === 2 && tier >= 5 ? 1.5 : 1);
+          const leadOsc = this.ctx.createOscillator();
+          const leadGain = this.ctx.createGain();
+          leadOsc.type = tier >= 5 ? "square" : (tier >= 2 ? "sawtooth" : "sine");
+          leadOsc.frequency.setValueAtTime(noteFreq, now);
+          if (tier >= 4) {
+            leadOsc.frequency.exponentialRampToValueAtTime(noteFreq * 1.03, now + (tempoMs / 1000) * 0.5);
+          }
+          leadGain.gain.setValueAtTime(0.001, now);
+          leadGain.gain.linearRampToValueAtTime(tier >= 5 ? 0.055 : 0.08, now + 0.02);
+          leadGain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.85);
+          leadOsc.connect(leadGain);
+          leadGain.connect(this.bgmGain);
+          leadOsc.start(now);
+          leadOsc.stop(now + (tempoMs / 1000) * 0.9);
 
-            osc.connect(gain);
-            gain.connect(this.bgmGain);
-            osc.start(now + i * 0.06);
-            osc.stop(now + 2.8);
-          });
-
-          // Not melodi tipis biar makin chill & santai
-          const melFreq = melodyNotes[(chordIdx - 1) % melodyNotes.length];
-          const mOsc = this.ctx.createOscillator();
-          const mGain = this.ctx.createGain();
-          mOsc.type = "triangle";
-          mOsc.frequency.setValueAtTime(melFreq, now + 0.9);
-          mGain.gain.setValueAtTime(0.0001, now + 0.9);
-          mGain.gain.linearRampToValueAtTime(0.032, now + 1.0);
-          mGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
-          mOsc.connect(mGain);
-          mGain.connect(this.bgmGain);
-          mOsc.start(now + 0.9);
-          mOsc.stop(now + 2.35);
-        };
-
-        playRelaxChord();
-        this.roomNoiseNode = setInterval(playRelaxChord, 2800);
-
-        // 1b. Suara orang ketik di laptop yang lebih sering & bervariasi
-        const scheduleTyping = () => {
-          if (!this.bgmPlaying || !this.ctx) return;
-          this.playLaptopTypingBurst();
-          this.typingTimer = setTimeout(scheduleTyping, 650 + Math.random() * 850);
-        };
-        this.typingTimer = setTimeout(scheduleTyping, 350);
-
-        // 2. Penjadwal acak suara jernih ringan di latar belakang (tanpa white noise / kresek-kresek)
-        const scheduleEvents = () => {
-          if (!this.bgmPlaying || !this.ctx) return;
-
-          const roll = Math.random();
-          if (roll < 0.45) {
-            // Denting gelas / cangkir keramik yang jernih (tanpa noise)
-            this.playPantryClink();
-          } else if (roll < 0.75) {
-            // Notif chat kantor pelan
-            this.playDistantPing();
-          } else if (roll < 0.9) {
-            // Dering telepon kantor jauh
-            this.playOfficePhone();
-          } else {
-            // Bonus ketikan cepat sesekali
-            this.playLaptopTypingBurst();
+          // Perkusi hi-hat / snare tension mulai Senior Staff
+          if (tier >= 1) {
+            const clickOsc = this.ctx.createOscillator();
+            const clickGain = this.ctx.createGain();
+            clickOsc.type = "square";
+            clickOsc.frequency.setValueAtTime(beatInBar % 2 === 1 ? 1850 : 1250, now);
+            clickGain.gain.setValueAtTime(beatInBar % 2 === 1 ? 0.045 : 0.022, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            clickOsc.connect(clickGain);
+            clickGain.connect(this.bgmGain);
+            clickOsc.start(now);
+            clickOsc.stop(now + 0.04);
           }
 
-          this.bgmTimer = setTimeout(scheduleEvents, 2600 + Math.random() * 2400);
+          this.stepIdx++;
         };
 
-        scheduleEvents();
+        playStep();
+        this.bgmTimer = setInterval(playStep, tempoMs);
       }
 
       stopBGM() {
-        this.bgmPlaying = false;
         if (this.bgmTimer) {
-          clearTimeout(this.bgmTimer);
+          clearInterval(this.bgmTimer);
           this.bgmTimer = null;
         }
-        if (this.typingTimer) {
-          clearTimeout(this.typingTimer);
-          this.typingTimer = null;
+        this.activeTempoMs = 0;
+      }
+      flap() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const pitchBoost = isCeoMode ? 1.22 : (isDirectorMode ? 1.14 : 1 + careerIndex * 0.035);
+
+        // Efek boing-pop lucu saat lompat
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340 * pitchBoost, now);
+        osc.frequency.exponentialRampToValueAtTime(790 * pitchBoost, now + 0.075);
+        osc.frequency.exponentialRampToValueAtTime(520 * pitchBoost, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+
+        // Chirp kecil di ujung lompatan
+        const chirp = this.ctx.createOscillator();
+        const chirpGain = this.ctx.createGain();
+        chirp.type = "triangle";
+        chirp.frequency.setValueAtTime(720 * pitchBoost, now + 0.05);
+        chirp.frequency.exponentialRampToValueAtTime(1180 * pitchBoost, now + 0.13);
+        chirpGain.gain.setValueAtTime(0.001, now + 0.05);
+        chirpGain.gain.linearRampToValueAtTime(0.08, now + 0.065);
+        chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        chirp.connect(chirpGain);
+        chirpGain.connect(this.ctx.destination);
+        chirp.start(now + 0.05);
+        chirp.stop(now + 0.15);
+      }
+      beep(startFreq, endFreq, duration, type = "sine", volume = 0.12) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(startFreq, now);
+        if (endFreq && endFreq !== startFreq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
         }
-        if (this.chatterInterval) {
-          clearInterval(this.chatterInterval);
-          this.chatterInterval = null;
-        }
-        if (this.roomNoiseNode) {
-          clearInterval(this.roomNoiseNode);
-          this.roomNoiseNode = null;
-        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
       }
-
-      playJump() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        // Suara utama: "Boing / Bloop" lucu & lebih kenceng
-        const osc1 = this.ctx.createOscillator();
-        const gain1 = this.ctx.createGain();
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(240, now);
-        osc1.frequency.exponentialRampToValueAtTime(760, now + 0.08);
-        osc1.frequency.exponentialRampToValueAtTime(480, now + 0.14);
-        gain1.gain.setValueAtTime(0.001, now);
-        gain1.gain.linearRampToValueAtTime(0.32, now + 0.012);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc1.connect(gain1);
-        gain1.connect(this.ctx.destination);
-        osc1.start(now);
-        osc1.stop(now + 0.17);
-
-        // Aksen pop pendek di atas biar makin kocak & gemas
-        const osc2 = this.ctx.createOscillator();
-        const gain2 = this.ctx.createGain();
-        osc2.type = "triangle";
-        osc2.frequency.setValueAtTime(520, now + 0.02);
-        osc2.frequency.exponentialRampToValueAtTime(980, now + 0.09);
-        gain2.gain.setValueAtTime(0.16, now + 0.02);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc2.connect(gain2);
-        gain2.connect(this.ctx.destination);
-        osc2.start(now + 0.02);
-        osc2.stop(now + 0.12);
+      coin() {
+        this.beep(987.77, 987.77, 0.06, "sine", 0.14);
+        setTimeout(() => this.beep(1318.51, 1318.51, 0.18, "sine", 0.14), 60);
       }
-
-      playScore() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const notes = [587.33, 880]; // D5 -> A5
-        notes.forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-          gain.gain.setValueAtTime(0.12, now + idx * 0.065);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.18);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + idx * 0.065);
-          osc.stop(now + idx * 0.065 + 0.18);
-        });
-      }
-
-      playCoin() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        // Efek "bling-bling" koin emas klasik (B5 -> E6)
-        const notes = [
-          { freq: 987.77, start: 0, dur: 0.085, vol: 0.18 },
-          { freq: 1318.51, start: 0.075, dur: 0.28, vol: 0.2 }
-        ];
-        notes.forEach((n) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(n.freq, now + n.start);
-          gain.gain.setValueAtTime(0.001, now + n.start);
-          gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + n.start);
-          osc.stop(now + n.start + n.dur + 0.02);
-        });
-      }
-
-      playCrash() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        // Suara jatuh / sedih ala "sad trombone" kantor
-        const freqs = [240, 210, 175, 130];
-        freqs.forEach((f, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(f, now + i * 0.08);
-          osc.frequency.linearRampToValueAtTime(f - 25, now + i * 0.08 + 0.08);
-          gain.gain.setValueAtTime(0.09, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.12);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.12);
-        });
-      }
-
-      playLevelUp() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        // Fanfare naik jabatan retro (C5 -> E5 -> G5 -> C6)
-        const freqs = [523.25, 659.25, 783.99, 1046.5];
-        freqs.forEach((f, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "square";
-          const start = now + i * 0.09;
-          osc.frequency.setValueAtTime(f, start);
-          gain.gain.setValueAtTime(0.08, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + (i === freqs.length - 1 ? 0.35 : 0.12));
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(start);
-          osc.stop(start + (i === freqs.length - 1 ? 0.36 : 0.13));
+      hit() { this.beep(180, 55, 0.25, "sawtooth", 0.14); }
+      promo() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.beep(f, f, 0.15, "triangle", 0.13), i * 80);
         });
       }
     }
 
     const sfx = new SoundFX();
 
-    // -------------------------------------------------------------------------
-    // 3. ELEMEN DOM & VARIABEL GAME
-    // -------------------------------------------------------------------------
-    const container = document.getElementById("game-container");
+    // =========================================================================
+    // 2. DATA LEVEL KARIER & RINTANGAN SESUAI LEVEL
+    // =========================================================================
+    const CAREER_LEVELS = [
+      { minTime: 0,   title: "Staff",           icon: "💼", speed: 185 },
+      { minTime: 30,  title: "Senior Staff",    icon: "💻", speed: 225 },
+      { minTime: 65,  title: "Supervisor",      icon: "📋", speed: 265 },
+      { minTime: 105, title: "Manager",         icon: "📊", speed: 305 },
+      { minTime: 150, title: "General Manager", icon: "🏢", speed: 350 },
+      { minTime: 200, title: "Vice President",  icon: "👑", speed: 400 }
+    ];
+
+    const PIPE_COLORS = [
+      { color: "#16a34a", dark: "#166534" },
+      { color: "#dc2626", dark: "#991b1b" },
+      { color: "#2563eb", dark: "#1e3a8a" },
+      { color: "#d97706", dark: "#92400e" },
+      { color: "#7c3aed", dark: "#4c1d95" },
+      { color: "#0d9488", dark: "#115e59" }
+    ];
+
+    const OBSTACLES_BY_LEVEL = {
+      staff: [
+        "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
+        "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
+        "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
+        "GALAU", "JAJAN KE MR. YOS"
+      ],
+      senior: [
+        "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
+        "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
+        "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
+        "GALAU", "JAJAN KE MR. YOS", "MEETING DI GRAHA",
+        "MEETING DI RUANG STUDIO", "MEETING DI B2 01", "MEETING DI B2 02",
+        "MEETING DI B1", "MEETING DI CARDIG", "PRESENTASI"
+      ],
+      supervisor: [
+        "PRESENTASI", "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
+        "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
+        "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
+        "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER", "MEETING DI GRAHA",
+        "MEETING DI RUANG STUDIO", "MEETING DI B2 01", "MEETING DI B2 02",
+        "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT", "MASUK ANGIN",
+        "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM"
+      ],
+      manager: [
+        "PRESENTASI", "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
+        "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
+        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
+        "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
+        "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
+        "BIKIN ROADMAP", "MEETING RAKER", "APPROVAL ODOO", "APPROVAL IOM",
+        "DIPANGGIL BOD", "DIPANGGIL GENERAL MANAGER", "APPROVAL CUTI", "EVALUASI TIM"
+      ],
+      gm: [
+        "PRESENTASI", "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
+        "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
+        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
+        "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
+        "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
+        "BIKIN ROADMAP", "MEETING RAKER", "APPROVAL ODOO", "APPROVAL IOM",
+        "DIPANGGIL BOD", "APPROVAL CUTI", "KUNJUNGAN KE BRANCH", "EVALUASI MANAGER"
+      ],
+      vp: [
+        "PRESENTASI", "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
+        "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
+        "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
+        "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
+        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
+        "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
+        "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
+        "BIKIN ROADMAP", "MEETING RAKER", "APPROVAL ODOO", "APPROVAL IOM",
+        "DIPANGGIL BOD", "APPROVAL CUTI", "KUNJUNGAN KE BRANCH",
+        "EVALUASI MANAGER", "EVALUASI GENERAL MANAGER", "IKUT PERESMIAN BRANCH"
+      ],
+      direktur: [
+        "MEETING BOD", "PANGGIL SEMUA MANAGER", "PANGGIL SEMUA GENERAL MANAGER",
+        "RAKER TAHUNAN", "MEETING CALON VENDOR", "MEETING VENDOR",
+        "KETEMU CALON CLIENT", "MEETING CLIENT", "PERESMIAN CABANG",
+        "RAKER SEMESTERAN", "APPROVAL IOM", "APPROVAL DOKUMEN",
+        "MEETING SAMA CEO"
+      ]
+    };
+
+    const QUOTES = {
+      "GAGAL CUTI": "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'",
+      "DIPANGGIL BOS": "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'",
+      "MULES": "Selalu menyerang di momen paling tidak tepat: saat presentasi.",
+      "BELI KOPI JAGO": "Begitu gerobak Kopi Jago lewat, langsung kompak satu divisi!",
+      "BELI KOPI STORIA": "Kerjaan nggak jalan sebelum Kopi Storia mendarat di meja.",
+      "LAPTOP NGEHANG": "Not Responding tepat sebelum file sempat di-Ctrl+S!",
+      "MEETING BOD": "Slide 50 halaman, yang dibahas cuma halaman terakhir.",
+      "MEETING SAMA CEO": "Senyum tenang di luar, jantung dag-dig-dug di dalam."
+    };
+
+    function getCurrentObstaclePool() {
+      if (isDirectorMode) return OBSTACLES_BY_LEVEL.direktur;
+      const keys = ["staff", "senior", "supervisor", "manager", "gm", "vp"];
+      return OBSTACLES_BY_LEVEL[keys[careerIndex]] || OBSTACLES_BY_LEVEL.staff;
+    }
+
+    function pickObstacle() {
+      const pool = getCurrentObstaclePool();
+      const label = pool[Math.floor(Math.random() * pool.length)];
+      const pal = PIPE_COLORS[Math.floor(Math.random() * PIPE_COLORS.length)];
+      return {
+        label,
+        color: pal.color,
+        dark: pal.dark,
+        quote: QUOTES[label] || "Drama kantor memang nggak ada habisnya, tetap semangat ya!"
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE & SETUP CANVAS
+    // =========================================================================
+    const container = document.getElementById("gameContainer");
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const hud = document.getElementById("hud");
-    const hudCareerTopBadge = document.getElementById("hudCareerTopBadge");
-    const fastBadge = document.getElementById("fastBadge");
-    const scoreDisplay = document.getElementById("scoreDisplay");
-    const hudCareerBadge = document.getElementById("hudCareerBadge");
-    const hudNextLevelTime = document.getElementById("hudNextLevelTime");
-    const careerProgressBar = document.getElementById("careerProgressBar");
-    const promoToast = document.getElementById("promoToast");
-    const promoToastText = document.getElementById("promoToastText");
-
-    const startScreen = document.getElementById("startScreen");
-    const startHighTime = document.getElementById("startHighTime");
-    const startHighLevel = document.getElementById("startHighLevel");
-    const fastModeToggle = document.getElementById("fastModeToggle");
-    const startBtn = document.getElementById("startBtn");
-    const introStoryCard = document.getElementById("introStoryCard");
-    const toggleStoryBtn = document.getElementById("toggleStoryBtn");
-    const storyModal = document.getElementById("storyModal");
-    const modalStartWorkBtn = document.getElementById("modalStartWorkBtn");
-    const modalFastModeToggle = document.getElementById("modalFastModeToggle");
-    const causeBadge = document.getElementById("causeBadge");
-    const hitObstacleText = document.getElementById("hitObstacleText");
-    const hitObstacleQuote = document.getElementById("hitObstacleQuote");
-    const finalTime = document.getElementById("finalTime");
-    const finalLevel = document.getElementById("finalLevel");
-    const restartBtn = document.getElementById("restartBtn");
-    const resignBtn = document.getElementById("resignBtn");
-    const resignModal = document.getElementById("resignModal");
-    const closeResignBtn = document.getElementById("closeResignBtn");
-    const victoryModal = document.getElementById("victoryModal");
-    const victoryRestartBtn = document.getElementById("victoryRestartBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const soundOnIcon = document.getElementById("soundOnIcon");
-    const soundOffIcon = document.getElementById("soundOffIcon");
-    const flashOverlay = document.getElementById("flashOverlay");
-
-    // Kunci penyimpanan rekor
-    const HIGH_SCORE_KEY = "bertahan_karyawan_highscore_v1";
-    const BEST_TIME_KEY = "bertahan_karyawan_besttime_v1";
-    const BEST_LEVEL_IDX_KEY = "bertahan_karyawan_bestlevel_v1";
-
-    let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || "0", 10);
-    if (isNaN(highScore)) highScore = 0;
-
-    let bestTimeSec = parseFloat(localStorage.getItem(BEST_TIME_KEY) || "0");
-    if (isNaN(bestTimeSec)) bestTimeSec = 0;
-
-    let bestLevelIdx = parseInt(localStorage.getItem(BEST_LEVEL_IDX_KEY) || "0", 10);
-    if (isNaN(bestLevelIdx) || bestLevelIdx < 0) bestLevelIdx = 0;
-    if (bestLevelIdx >= CAREER_LEVELS.length) bestLevelIdx = CAREER_LEVELS.length - 1;
-
-    function formatTimeMMSS(totalSeconds) {
-      const safeSec = Math.max(0, Math.floor(totalSeconds || 0));
-      const mins = Math.floor(safeSec / 60);
-      const secs = safeSec % 60;
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function syncHighScoreUI() {
-      startHighTime.textContent = formatTimeMMSS(bestTimeSec);
-      startHighLevel.textContent = CAREER_LEVELS[bestLevelIdx].name;
-    }
-    syncHighScoreUI();
-
-    // State permainan
-    let gameState = "START"; // "START" | "PLAYING" | "GAMEOVER"
     let width = 420;
-    let height = 700;
-    let dpr = 1;
+    let height = 740;
+    const groundH = 74;
+
+    let gameState = "START"; // START | PLAYING | PAUSED | GAMEOVER | VICTORY
     let score = 0;
-    let survivalSeconds = 0;
-    let currentLevelIdx = 0;
-    let isFastMode = false;
-    let frameCount = 0;
-    let lastTime = 0;
+    let elapsedTime = 0;
+    let careerIndex = 0;
+    let scrollSpeed = CAREER_LEVELS[0].speed;
+    let bgScroll = 0;
+    let pipeTimer = 1.0;
+    let coinTimer = 3.2;
+    let lastTime = performance.now();
 
-    // Lantai kantor
-    const GROUND_HEIGHT = 68;
+    let isDirectorMode = false;
+    let directorElapsed = 0;
+    const DIRECTOR_DURATION = 120; // 2 menit
+    const DIRECTOR_SPEED = 475;
 
-    // Parallax offset
-    let bgScrollFar = 0;
-    let bgScrollMid = 0;
-    let groundScroll = 0;
-
-    // Antrean acak rintangan (supaya semua 24 rintangan muncul merata sebelum diulang)
-    let obstacleDeck = [];
-    function getNextObstacleData() {
-      if (obstacleDeck.length === 0) {
-        obstacleDeck = [...OBSTACLES_DATA];
-        // Fisher-Yates shuffle
-        for (let i = obstacleDeck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [obstacleDeck[i], obstacleDeck[j]] = [obstacleDeck[j], obstacleDeck[i]];
-        }
-      }
-      return obstacleDeck.pop();
-    }
-
-    // Karakter Karyawan
-    const player = {
-      x: 100,
-      y: 280,
-      radius: 19,
-      vy: 0,
-      gravity: 1180,     // px/s^2
-      flapPower: -375,   // px/s
-      rotation: 0,
-      tieWave: 0,
-      blinkTimer: 0,
-      isBlinking: false,
-      sweatDrops: []
-    };
-
-    // Array rintangan aktif & partikel
-    let pipes = [];
-    let particles = [];
-    let bonusCoins = [];
-    let floatingTexts = [];
-    let coinSpawnTimer = 9;
-    let pipeSpawnTimer = 0;
+    let isCeoMode = false;
+    let ceoCoins = 0;
+    const CEO_COIN_TARGET = 100;
+    const CEO_SPEED = 530;
     let finishLineX = null;
-    let sessionFails = 0; // Total gagal dalam 1 sesi perjalanan karier
-    let permanentToastShown = false; // Flag agar pop-up Karyawan Tetap (100 bintang) hanya muncul 1x per sesi
+    let pkwttAnnounced = false;
+    let careerCoinSpawned = new Set();
 
-    const BONUS_COIN_LABELS = ["THR", "BONUS TAHUNAN", "BISA CUTI"];
-    const PIPE_WIDTH = 94;
-    const PIPE_SPEED = 205;
-    const PIPE_SPAWN_INTERVAL = 1.65;
-    const PIPE_GAP_DEFAULT = 178; // celah nyaman untuk bermain
+    const COIN_LABELS = ["THR", "BONUS TAHUNAN", "BISA CUTI"];
 
-    // -------------------------------------------------------------------------
-    // 4. RESPONSIVE CANVAS RESIZING
-    // -------------------------------------------------------------------------
+    const bird = { x: 100, y: 300, vy: 0, r: 21, angle: 0 };
+    let pipes = [];
+    let coins = [];
+    let smokeParticles = [];
+    let floatingTexts = [];
+
     function resizeCanvas() {
       const rect = container.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width || 420;
+      height = rect.height || 740;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      player.x = Math.max(76, Math.min(115, width * 0.25));
-      if (gameState === "START") {
-        player.y = height * 0.48;
-      }
+      bird.x = Math.max(82, Math.min(115, width * 0.25));
     }
-    window.addEventListener("resize", resizeCanvas);
 
-    // -------------------------------------------------------------------------
-    // 5. KONTROL & AKSI PEMAIN
-    // -------------------------------------------------------------------------
-    function spawnFlapParticles() {
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function updateHUD() {
+      const curTitle = isCeoMode ? "Calon CEO" : (isDirectorMode ? "Direktur" : CAREER_LEVELS[careerIndex].title);
+      const nextLvl = (isDirectorMode || isCeoMode) ? null : CAREER_LEVELS[careerIndex + 1];
+
+      document.getElementById("scoreDisplay").textContent = isCeoMode ? ceoCoins : score;
+      document.getElementById("careerBadge").textContent = curTitle;
+      document.getElementById("careerCurrentLabel").textContent = curTitle;
+      document.getElementById("careerNextLabel").textContent = isCeoMode ? "CEO" : (isDirectorMode ? "CEO" : (nextLvl ? nextLvl.title : "Puncak Karier"));
+
+      const curMin = CAREER_LEVELS[careerIndex].minTime;
+      const pct = isCeoMode
+        ? Math.max(0, Math.min(100, (ceoCoins / CEO_COIN_TARGET) * 100))
+        : (isDirectorMode
+          ? Math.max(0, Math.min(100, (directorElapsed / DIRECTOR_DURATION) * 100))
+          : (nextLvl
+            ? Math.max(0, Math.min(100, ((elapsedTime - curMin) / (nextLvl.minTime - curMin)) * 100))
+            : 100));
+      document.getElementById("careerProgressFill").style.width = `${pct}%`;
+    }
+
+    function showPromoToast(text) {
+      const el = document.getElementById("promoToast");
+      document.getElementById("promoToastText").textContent = text.startsWith("Sekarang") || text.includes("Koin") ? text : `Sekarang kamu jadi ${text}!`;
+      el.classList.remove("hidden", "promo-show");
+      void el.offsetWidth;
+      el.classList.add("promo-show");
+      setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function spawnJumpSmoke() {
       for (let i = 0; i < 6; i++) {
-        particles.push({
-          x: player.x - 16,
-          y: player.y + 8 + (Math.random() * 10 - 5),
-          vx: -60 - Math.random() * 60,
-          vy: (Math.random() - 0.5) * 80,
-          life: 0.4 + Math.random() * 0.25,
-          maxLife: 0.65,
-          size: 3 + Math.random() * 4,
-          color: Math.random() > 0.5 ? "#ffffff" : "#cbd5e1"
+        smokeParticles.push({
+          x: bird.x - 10 + (Math.random() - 0.5) * 14,
+          y: bird.y + 18 + (Math.random() - 0.5) * 6,
+          vx: -45 - Math.random() * 55,
+          vy: 15 + Math.random() * 45,
+          r: 6 + Math.random() * 6,
+          life: 0.42 + Math.random() * 0.18,
+          maxLife: 0.6
         });
       }
     }
 
-    function spawnCrashParticles() {
-      for (let i = 0; i < 16; i++) {
-        const angle = (Math.PI * 2 * i) / 16;
-        const speed = 70 + Math.random() * 140;
-        particles.push({
-          x: player.x,
-          y: player.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 40,
-          life: 0.6 + Math.random() * 0.4,
-          maxLife: 1.0,
-          size: 4 + Math.random() * 5,
-          color: i % 3 === 0 ? "#ef4444" : (i % 3 === 1 ? "#f59e0b" : "#ffffff")
-        });
-      }
-    }
-
-    function flap() {
-      sfx.init();
-      if (gameState !== "PLAYING") return;
-
-      player.vy = player.flapPower;
-      player.tieWave = 1.0;
-      sfx.playJump();
-      spawnFlapParticles();
+    function hideAllModals() {
+      [
+        "startScreen", "pauseModal", "gameOverScreen", "resignModal",
+        "victoryModal", "directorFinishModal", "ceoMessageModal", "ceoVictoryModal"
+      ].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
     function startGame() {
       sfx.init();
-      gameState = "PLAYING";
       score = 0;
-      survivalSeconds = 0;
-      currentLevelIdx = 0;
-      sessionFails = 0;
-      permanentToastShown = false;
-      isFastMode = fastModeToggle.checked;
-      pipes = [];
-      particles = [];
-      bonusCoins = [];
-      floatingTexts = [];
-      coinSpawnTimer = 10;
-      pipeSpawnTimer = 0.7; // rintangan pertama cepat muncul tapi beri waktu siap-siap
+      elapsedTime = 0;
+      careerIndex = 0;
+      isDirectorMode = false;
+      isCeoMode = false;
+      ceoCoins = 0;
+      directorElapsed = 0;
       finishLineX = null;
+      pkwttAnnounced = false;
+      careerCoinSpawned = new Set();
+      scrollSpeed = CAREER_LEVELS[0].speed;
+      pipes = [];
+      coins = [];
+      smokeParticles = [];
+      floatingTexts = [];
+      pipeTimer = 1.05;
+      coinTimer = 3.2;
+      bird.y = (height - groundH) * 0.45;
+      bird.vy = -260;
+      bird.angle = 0;
 
-      player.y = height * 0.42;
-      player.vy = player.flapPower * 0.75;
-      player.rotation = -0.25;
-      player.tieWave = 1.0;
-
-      scoreDisplay.textContent = "0";
-      fastBadge.classList.toggle("hidden", !isFastMode);
-      promoToast.classList.add("hidden");
-      promoToast.classList.remove("promo-toast-show");
-      updateCareerHUD();
-
-      if (startScreen) startScreen.classList.add("hidden");
-      gameOverScreen.classList.add("hidden");
-      if (storyModal) storyModal.classList.add("hidden");
-      if (victoryModal) victoryModal.classList.add("hidden");
-      hud.classList.remove("hidden");
-
-      sfx.startBGM();
-      sfx.playJump();
-    }
-
-    function continueGameFromFail() {
-      sfx.init();
+      updateHUD();
+      hideAllModals();
+      document.getElementById("hud").classList.remove("hidden");
       gameState = "PLAYING";
-      pipes = [];
-      particles = [];
-      bonusCoins = [];
-      floatingTexts = [];
-      pipeSpawnTimer = 0.9; // beri napas singkat sebelum rintangan berikutnya muncul
-      finishLineX = null;
-
-      player.y = height * 0.42;
-      player.vy = player.flapPower * 0.7;
-      player.rotation = -0.2;
-      player.tieWave = 1.0;
-
-      promoToast.classList.add("hidden");
-      promoToast.classList.remove("promo-toast-show");
-      updateCareerHUD();
-
-      gameOverScreen.classList.add("hidden");
-      hud.classList.remove("hidden");
-
       sfx.startBGM();
-      sfx.playJump();
+      sfx.flap();
+      spawnJumpSmoke();
+      lastTime = performance.now();
     }
 
-    function updateCareerHUD() {
-      const lvl = CAREER_LEVELS[currentLevelIdx];
-      if (hudCareerTopBadge) {
-        hudCareerTopBadge.textContent = `${lvl.icon} ${lvl.name}`;
+    function continueGame() {
+      sfx.init();
+      if (isCeoMode) {
+        startCeoMode();
+        return;
       }
-      hudCareerBadge.textContent = `${lvl.icon} ${lvl.name}`;
+      pipes = pipes.filter(p => p.x > bird.x + 170);
+      coins = coins.filter(c => c.x > bird.x + 120);
+      smokeParticles = [];
+      floatingTexts = [];
+      pipeTimer = 1.0;
+      bird.y = (height - groundH) * 0.45;
+      bird.vy = -240;
+      bird.angle = 0;
 
-      if (currentLevelIdx < CAREER_LEVELS.length - 1) {
-        const nextLvl = CAREER_LEVELS[currentLevelIdx + 1];
-        const span = nextLvl.minSec - lvl.minSec;
-        const progress = Math.max(0, Math.min(100, ((survivalSeconds - lvl.minSec) / span) * 100));
-        careerProgressBar.style.width = `${progress.toFixed(1)}%`;
-        hudNextLevelTime.classList.remove("hidden");
-        hudNextLevelTime.textContent = `→ ${nextLvl.name}`;
-      } else {
-        const span = FINISH_TIME_SEC - lvl.minSec;
-        const progress = Math.max(0, Math.min(100, ((survivalSeconds - lvl.minSec) / span) * 100));
-        careerProgressBar.style.width = `${progress.toFixed(1)}%`;
-        hudNextLevelTime.classList.remove("hidden");
-        hudNextLevelTime.textContent = "→ FINISH 07:00";
-      }
+      updateHUD();
+      hideAllModals();
+      document.getElementById("hud").classList.remove("hidden");
+      gameState = "PLAYING";
+      sfx.startBGM();
+      sfx.flap();
+      spawnJumpSmoke();
+      lastTime = performance.now();
     }
 
-    function triggerVictory() {
-      if (gameState === "VICTORY") return;
-      gameState = "VICTORY";
+    function startDirectorMode() {
+      sfx.init();
+      isDirectorMode = true;
+      isCeoMode = false;
+      directorElapsed = 0;
+      finishLineX = null;
+      careerCoinSpawned.delete("direktur");
+      scrollSpeed = DIRECTOR_SPEED;
+      pipes = [];
+      coins = [];
+      smokeParticles = [];
+      floatingTexts = [];
+      pipeTimer = 0.85;
+      coinTimer = 3.0;
+      bird.y = (height - groundH) * 0.45;
+      bird.vy = -250;
+      bird.angle = 0;
+
+      updateHUD();
+      hideAllModals();
+      document.getElementById("hud").classList.remove("hidden");
+      gameState = "PLAYING";
+      sfx.promo();
+      showPromoToast("👑 Direktur");
+      sfx.startBGM();
+      sfx.flap();
+      spawnJumpSmoke();
+      lastTime = performance.now();
+    }
+
+    function startCeoMode() {
+      sfx.init();
+      isDirectorMode = false;
+      isCeoMode = true;
+      ceoCoins = 0;
+      finishLineX = null;
+      scrollSpeed = CEO_SPEED;
+      pipes = [];
+      coins = [];
+      smokeParticles = [];
+      floatingTexts = [];
+      pipeTimer = 0.65;
+      coinTimer = 0.45;
+      bird.y = (height - groundH) * 0.45;
+      bird.vy = -240;
+      bird.angle = 0;
+
+      updateHUD();
+      hideAllModals();
+      document.getElementById("hud").classList.remove("hidden");
+      gameState = "PLAYING";
+      sfx.promo();
+      showPromoToast("💰 Kumpulin 100 Koin!");
+      sfx.startBGM();
+      sfx.flap();
+      spawnJumpSmoke();
+      lastTime = performance.now();
+    }
+
+    function backToStartScreen() {
       sfx.stopBGM();
-      sfx.playLevelUp();
+      isDirectorMode = false;
+      isCeoMode = false;
+      gameState = "START";
+      hideAllModals();
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
 
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
-      }
-      if (survivalSeconds > bestTimeSec) {
-        bestTimeSec = survivalSeconds;
-        localStorage.setItem(BEST_TIME_KEY, String(bestTimeSec));
-      }
-      if (currentLevelIdx > bestLevelIdx) {
-        bestLevelIdx = currentLevelIdx;
-        localStorage.setItem(BEST_LEVEL_IDX_KEY, String(bestLevelIdx));
-      }
-      syncHighScoreUI();
-
-      // Partikel selebrasi besar
-      for (let i = 0; i < 28; i++) {
-        const angle = (Math.PI * 2 * i) / 28;
-        const speed = 80 + Math.random() * 150;
-        particles.push({
-          x: player.x,
-          y: player.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 40,
-          life: 0.9 + Math.random() * 0.4,
-          maxLife: 1.3,
-          size: 5 + Math.random() * 5,
-          color: i % 3 === 0 ? "#facc15" : (i % 3 === 1 ? "#22c55e" : "#38bdf8")
-        });
-      }
-
-      hud.classList.add("hidden");
-      if (victoryModal) {
-        victoryModal.classList.remove("hidden");
+    function togglePause() {
+      if (gameState === "PLAYING") {
+        gameState = "PAUSED";
+        document.getElementById("pauseModal").classList.remove("hidden");
+      } else if (gameState === "PAUSED") {
+        gameState = "PLAYING";
+        document.getElementById("pauseModal").classList.add("hidden");
+        lastTime = performance.now();
       }
     }
 
-    function showPromotionToast(levelObj) {
-      promoToastText.textContent = `Sekarang kamu jadi ${levelObj.name}!`;
-      promoToast.classList.remove("hidden", "promo-toast-show");
-      void promoToast.offsetWidth;
-      promoToast.classList.add("promo-toast-show");
-      sfx.playLevelUp();
-
-      // Partikel selebrasi emas di sekitar karakter
-      for (let i = 0; i < 14; i++) {
-        const angle = (Math.PI * 2 * i) / 14;
-        const speed = 60 + Math.random() * 110;
-        particles.push({
-          x: player.x,
-          y: player.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 30,
-          life: 0.7 + Math.random() * 0.3,
-          maxLife: 1.0,
-          size: 4 + Math.random() * 4,
-          color: i % 2 === 0 ? "#facc15" : "#22c55e"
-        });
-      }
+    function flap() {
+      if (gameState !== "PLAYING") return;
+      bird.vy = -370;
+      sfx.flap();
+      spawnJumpSmoke();
     }
 
-    function showCustomToast(message) {
-      promoToastText.textContent = message;
-      promoToast.classList.remove("hidden", "promo-toast-show");
-      void promoToast.offsetWidth;
-      promoToast.classList.add("promo-toast-show");
-      sfx.playLevelUp();
-
-      // Partikel selebrasi emas di sekitar karakter
-      for (let i = 0; i < 18; i++) {
-        const angle = (Math.PI * 2 * i) / 18;
-        const speed = 65 + Math.random() * 120;
-        particles.push({
-          x: player.x,
-          y: player.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 30,
-          life: 0.75 + Math.random() * 0.3,
-          maxLife: 1.05,
-          size: 4 + Math.random() * 4,
-          color: i % 2 === 0 ? "#facc15" : "#22c55e"
-        });
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // 7. HELPER & GRAFIS 2D CANVAS
-    // -------------------------------------------------------------------------
-    function roundRectPath(x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-    }
-
-    function wrapText(text, maxWidth) {
-      const words = String(text || "").split(" ");
-      const lines = [];
-      let current = "";
-      for (let i = 0; i < words.length; i++) {
-        const testLine = current ? `${current} ${words[i]}` : words[i];
-        if (ctx.measureText(testLine).width > maxWidth && current) {
-          lines.push(current);
-          current = words[i];
-        } else {
-          current = testLine;
-        }
-      }
-      if (current) lines.push(current);
-      return lines;
-    }
-
-    function triggerGameOver(obstacleData) {
-      if (gameState === "GAMEOVER") return;
+    function triggerGameOver(obs) {
       gameState = "GAMEOVER";
-      sessionFails++;
       sfx.stopBGM();
-      sfx.playCrash();
-      spawnCrashParticles();
+      sfx.hit();
 
-      flashOverlay.classList.remove("hit-flash");
-      void flashOverlay.offsetWidth;
-      flashOverlay.classList.add("hit-flash");
+      const fl = document.getElementById("flashOverlay");
+      fl.classList.remove("hit-flash");
+      void fl.offsetWidth;
+      fl.classList.add("hit-flash");
 
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
-      }
-      if (survivalSeconds > bestTimeSec) {
-        bestTimeSec = survivalSeconds;
-        localStorage.setItem(BEST_TIME_KEY, String(bestTimeSec));
-      }
-      if (currentLevelIdx > bestLevelIdx) {
-        bestLevelIdx = currentLevelIdx;
-        localStorage.setItem(BEST_LEVEL_IDX_KEY, String(bestLevelIdx));
-      }
-      syncHighScoreUI();
+      const gameOverTitle = document.getElementById("gameOverTitle");
+      const hitObstacleBox = document.getElementById("hitObstacleBox");
+      const restartBtn = document.getElementById("restartBtn");
+      const resignBtn = document.getElementById("resignBtn");
 
-      hitObstacleText.textContent = obstacleData ? obstacleData.label : "JATUH / TERBENTUR";
-      hitObstacleQuote.textContent = obstacleData ? `"${obstacleData.quote}"` : `"Lantai kantor memang keras, tapi hidup lebih keras."`;
-      finalTime.textContent = formatTimeMMSS(survivalSeconds);
-      finalLevel.textContent = `${CAREER_LEVELS[currentLevelIdx].icon} ${CAREER_LEVELS[currentLevelIdx].name}`;
-
-      // Atur tombol lanjut/ulang sesuai level & total gagal sesi ini
-      if (sessionFails >= 3) {
-        restartBtn.textContent = "😭 Mulai Dari Awal. Kamu Belum Siap Di Posisi Ini";
-        restartBtn.dataset.mode = "restart";
-      } else if (currentLevelIdx >= 1) {
-        restartBtn.textContent = "💪 Lanjut Aja, Gagal Itu Biasa!";
-        restartBtn.dataset.mode = "continue";
+      if (isCeoMode) {
+        gameOverTitle.classList.add("hidden");
+        hitObstacleBox.classList.add("hidden");
+        restartBtn.textContent = "💰 Ayo Cari Uang Lagi!";
+        resignBtn.textContent = "💼 Jadi Karyawan Aja Deh!";
       } else {
+        gameOverTitle.classList.remove("hidden");
+        hitObstacleBox.classList.remove("hidden");
         restartBtn.textContent = "💼 Ayo Kerja Lagi!";
-        restartBtn.dataset.mode = "restart";
+        resignBtn.textContent = "👋 Resign Aja Deh!";
+        const safe = obs || { label: "LANTAI KANTOR", quote: "Jatuh terduduk gara-gara kurang ngopi pagi ini." };
+        document.getElementById("hitObstacleText").textContent = safe.label;
+        document.getElementById("hitObstacleQuote").textContent = `"${safe.quote}"`;
       }
 
-      hud.classList.add("hidden");
-      gameOverScreen.classList.remove("hidden");
+      document.getElementById("finalTime").textContent = formatTime(elapsedTime);
+      document.getElementById("finalLevel").textContent = isCeoMode
+        ? `💰 Calon CEO (${ceoCoins}/${CEO_COIN_TARGET})`
+        : (isDirectorMode ? "👑 Direktur" : `${CAREER_LEVELS[careerIndex].icon} ${CAREER_LEVELS[careerIndex].title}`);
+      document.getElementById("gameOverScreen").classList.remove("hidden");
     }
 
-    function spawnPipe() {
-      const coinSpawnX = width + 20;
-      const hasCoinTooClose = bonusCoins.some((c) => Math.abs(c.x - coinSpawnX) < 120);
-      if (hasCoinTooClose) {
-        pipeSpawnTimer = 0.35;
+    // Event Listeners
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("restartBtn").addEventListener("click", continueGame);
+    document.getElementById("pauseBtn").addEventListener("click", togglePause);
+    document.getElementById("resumeBtn").addEventListener("click", togglePause);
+    document.getElementById("pauseRestartBtn").addEventListener("click", startGame);
+
+    document.getElementById("resignBtn").addEventListener("click", () => {
+      if (isCeoMode) {
+        backToStartScreen();
+        return;
+      }
+      document.getElementById("gameOverScreen").classList.add("hidden");
+      document.getElementById("resignModal").classList.remove("hidden");
+    });
+    document.getElementById("closeResignBtn").addEventListener("click", backToStartScreen);
+
+    document.getElementById("becomeDirectorBtn").addEventListener("click", startDirectorMode);
+    document.getElementById("declineDirectorBtn").addEventListener("click", backToStartScreen);
+
+    document.getElementById("readyCeoBtn").addEventListener("click", () => {
+      document.getElementById("directorFinishModal").classList.add("hidden");
+      document.getElementById("ceoMessageModal").classList.remove("hidden");
+    });
+    document.getElementById("retireBtn").addEventListener("click", backToStartScreen);
+
+    document.getElementById("collectMoneyBtn").addEventListener("click", startCeoMode);
+    document.getElementById("stayEmployeeBtn").addEventListener("click", backToStartScreen);
+    document.getElementById("ceoRestartBtn").addEventListener("click", backToStartScreen);
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      const muted = sfx.toggleMute();
+      document.getElementById("soundIcon").textContent = muted ? "🔇" : "🔊";
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameState === "PLAYING") flap();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        if (gameState === "PLAYING" || gameState === "PAUSED") togglePause();
+        return;
+      }
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        if (gameState === "PLAYING") flap();
+      }
+    });
+
+    // =========================================================================
+    // 4. UPDATE & RENDER LOOP
+    // =========================================================================
+    function update(dt) {
+      if (gameState === "PAUSED") return;
+      if (gameState !== "PLAYING") {
+        bgScroll += dt * 45;
+        bird.y = (height - groundH) * 0.45 + Math.sin(performance.now() * 0.004) * 8;
         return;
       }
 
-      const floorY = height - GROUND_HEIGHT;
-      const minTop = 76;
-      const maxTop = Math.max(minTop + 20, floorY - PIPE_GAP_DEFAULT - 88);
-      const topHeight = minTop + Math.random() * (maxTop - minTop);
-
-      pipes.push({
-        x: coinSpawnX,
-        width: PIPE_WIDTH,
-        topHeight,
-        gap: PIPE_GAP_DEFAULT,
-        passed: false,
-        data: getNextObstacleData()
-      });
-    }
-
-    function spawnBonusCoin() {
-      const coinSpawnX = width + 40;
-      const hasPipeTooClose = pipes.some(
-        (p) => coinSpawnX > p.x - 120 && coinSpawnX < p.x + p.width + 120
-      );
-      if (hasPipeTooClose || pipeSpawnTimer < 0.45) {
-        coinSpawnTimer = 0.35;
-        return;
-      }
-
-      const floorY = height - GROUND_HEIGHT;
-      const safeY = 105 + Math.random() * Math.max(120, floorY - 220);
-      const label = BONUS_COIN_LABELS[Math.floor(Math.random() * BONUS_COIN_LABELS.length)];
-
-      bonusCoins.push({
-        x: coinSpawnX,
-        y: safeY,
-        radius: 18,
-        label
-      });
-    }
-
-    function update(rawDt) {
-      const dt = Math.min(rawDt, 0.05);
-      frameCount++;
-
-      // Kedip mata alami
-      player.blinkTimer += dt;
-      if (player.blinkTimer > 3.2) {
-        player.isBlinking = true;
-        if (player.blinkTimer > 3.35) {
-          player.isBlinking = false;
-          player.blinkTimer = 0;
+      elapsedTime += dt;
+      if (isCeoMode) {
+        // Kecepatan tinggi fokus kumpulin 100 koin
+      } else if (isDirectorMode) {
+        directorElapsed += dt;
+        if (directorElapsed >= DIRECTOR_DURATION - 2.5 && finishLineX === null) {
+          finishLineX = width + 180;
+        }
+        if (finishLineX !== null) {
+          finishLineX -= scrollSpeed * dt;
+          if (bird.x >= finishLineX) {
+            updateHUD();
+            gameState = "VICTORY";
+            sfx.stopBGM();
+            sfx.promo();
+            document.getElementById("directorFinishModal").classList.remove("hidden");
+            return;
+          }
+        }
+      } else {
+        for (let i = CAREER_LEVELS.length - 1; i >= 0; i--) {
+          if (elapsedTime >= CAREER_LEVELS[i].minTime && i > careerIndex) {
+            careerIndex = i;
+            scrollSpeed = CAREER_LEVELS[i].speed;
+            sfx.startBGM();
+            sfx.promo();
+            showPromoToast(`${CAREER_LEVELS[i].icon} ${CAREER_LEVELS[i].title}`);
+            if (CAREER_LEVELS[i].title === "Vice President") {
+              updateHUD();
+              gameState = "VICTORY";
+              sfx.stopBGM();
+              document.getElementById("victoryModal").classList.remove("hidden");
+              return;
+            }
+            break;
+          }
         }
       }
 
-      // Animasi partikel
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 260 * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
+      bgScroll += dt * scrollSpeed;
+      bird.vy += 1100 * dt;
+      bird.y += bird.vy * dt;
+      bird.angle = Math.max(-0.42, Math.min(0.68, bird.vy / 560));
+
+      if (bird.y - bird.r < 0) {
+        bird.y = bird.r;
+        bird.vy = 0;
+      }
+      if (bird.y + bird.r >= height - groundH) {
+        bird.y = height - groundH - bird.r;
+        triggerGameOver({ label: "LANTAI KANTOR", quote: "Jatuh terduduk gara-gara kurang ngopi pagi ini." });
+        return;
       }
 
-      // Teks melayang
+      pipeTimer -= dt;
+      if (pipeTimer <= 0 && finishLineX === null) {
+        const obs = pickObstacle();
+        const gap = isCeoMode ? 185 : (isDirectorMode ? 156 : Math.max(150, 182 - careerIndex * 5));
+        const minTop = 76;
+        const maxTop = Math.max(minTop + 30, height - groundH - gap - 76);
+        const topH = minTop + Math.random() * (maxTop - minTop);
+        pipes.push({
+          x: width + 24,
+          w: 140,
+          topH,
+          gap,
+          passed: false,
+          obs
+        });
+        pipeTimer = isCeoMode ? 0.95 : (isDirectorMode ? 1.05 : Math.max(1.25, 1.85 - careerIndex * 0.1));
+      }
+
+      // Koin emas muncul 1 kali di tiap level karier mulai Senior Staff s/d Direktur (dan rutin di mode CEO)
+      if (isCeoMode) {
+        coinTimer -= dt;
+        if (coinTimer <= 0) {
+          const lastPipe = pipes[pipes.length - 1];
+          const cx = lastPipe ? lastPipe.x + lastPipe.w * 0.5 : width + 40;
+          const cy = lastPipe
+            ? lastPipe.topH + lastPipe.gap * 0.5
+            : 150 + Math.random() * Math.max(120, height - groundH - 280);
+          const label = COIN_LABELS[Math.floor(Math.random() * COIN_LABELS.length)];
+          coins.push({ x: cx, y: cy, r: 15, phase: Math.random() * Math.PI * 2, collected: false, label });
+          coinTimer = 0.55 + Math.random() * 0.35;
+        }
+      } else {
+        const coinStageKey = isDirectorMode
+          ? "direktur"
+          : (careerIndex >= 1 ? `career_${careerIndex}` : null);
+
+        if (coinStageKey && !careerCoinSpawned.has(coinStageKey)) {
+          coinTimer -= dt;
+          if (coinTimer <= 0) {
+            const lastPipe = pipes[pipes.length - 1];
+            const cx = lastPipe ? lastPipe.x + lastPipe.w * 0.5 : width + 40;
+            const cy = lastPipe
+              ? lastPipe.topH + lastPipe.gap * 0.5
+              : 150 + Math.random() * Math.max(120, height - groundH - 280);
+            const label = COIN_LABELS[Math.floor(Math.random() * COIN_LABELS.length)];
+            coins.push({ x: cx, y: cy, r: 15, phase: Math.random() * Math.PI * 2, collected: false, label });
+            careerCoinSpawned.add(coinStageKey);
+          }
+        }
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= scrollSpeed * dt;
+        const inX = bird.x + bird.r - 5 > p.x && bird.x - bird.r + 5 < p.x + p.w;
+        const hitTop = bird.y - bird.r + 5 < p.topH;
+        const hitBot = bird.y + bird.r - 5 > p.topH + p.gap;
+        if (inX && (hitTop || hitBot)) {
+          triggerGameOver(p.obs);
+          return;
+        }
+        if (!p.passed && p.x + p.w < bird.x) {
+          p.passed = true;
+          score += 1;
+          if (!isCeoMode && !pkwttAnnounced && score >= 100) {
+            pkwttAnnounced = true;
+            sfx.promo();
+            showPromoToast("Selamat kamu diangkat menjadi PKWTT oleh HR!");
+          }
+        }
+        if (p.x + p.w < -40) pipes.splice(i, 1);
+      }
+
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.x -= scrollSpeed * dt;
+        c.phase += dt * 5;
+        const dist = Math.hypot(bird.x - c.x, bird.y - c.y);
+        if (!c.collected && dist < bird.r + c.r + 4) {
+          c.collected = true;
+          if (isCeoMode) {
+            ceoCoins += 1;
+            sfx.coin();
+            floatingTexts.push({ x: c.x, y: c.y - 10, text: "+1", life: 0.75 });
+            coins.splice(i, 1);
+            if (ceoCoins >= CEO_COIN_TARGET) {
+              updateHUD();
+              gameState = "VICTORY";
+              sfx.stopBGM();
+              sfx.promo();
+              document.getElementById("ceoVictoryModal").classList.remove("hidden");
+              return;
+            }
+            continue;
+          }
+          elapsedTime += 5;
+          sfx.coin();
+          floatingTexts.push({ x: c.x, y: c.y - 10, text: "+5s", life: 0.85 });
+          coins.splice(i, 1);
+          continue;
+        }
+        if (c.x < -30) coins.splice(i, 1);
+      }
+
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        const sp = smokeParticles[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.r += 16 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) smokeParticles.splice(i, 1);
+      }
+
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
-        ft.y -= 42 * dt;
+        ft.y -= 48 * dt;
         ft.life -= dt;
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
 
-      if (gameState !== "PLAYING") {
-        // Gerakan background pelan di layar awal
-        bgScrollFar = (bgScrollFar + 12 * dt) % 240;
-        bgScrollMid = (bgScrollMid + 26 * dt) % 180;
-        groundScroll = (groundScroll + 40 * dt) % 64;
-        if (gameState === "START") {
-          player.y = height * 0.48 + Math.sin(frameCount * 0.06) * 8;
-        }
-        return;
-      }
-
-      const speed = getCurrentSpeed();
-      bgScrollFar = (bgScrollFar + speed * 0.16 * dt) % 240;
-      bgScrollMid = (bgScrollMid + speed * 0.42 * dt) % 180;
-      groundScroll = (groundScroll + speed * dt) % 64;
-
-      // Update waktu bertahan & promosi jabatan
-      survivalSeconds += dt * (isFastMode ? 60 : 1);
-      if (survivalSeconds >= FINISH_TIME_SEC && finishLineX === null) {
-        finishLineX = width + 40;
-      }
-
-      const newLevelIdx = getCareerLevelIndex(survivalSeconds);
-      if (newLevelIdx > currentLevelIdx) {
-        currentLevelIdx = newLevelIdx;
-        if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
-          triggerVictory();
-          return;
-        }
-        showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
-      }
-      updateCareerHUD();
-
-      // Fisika pemain
-      player.vy += player.gravity * dt;
-      player.y += player.vy * dt;
-      player.rotation = Math.max(-0.45, Math.min(0.85, player.vy / 520));
-      player.tieWave = Math.max(0, player.tieWave - dt * 2.5);
-
-      // Spawn pipa (berhenti kalau garis finish sudah dekat)
-      if (finishLineX === null) {
-        pipeSpawnTimer -= dt;
-        if (pipeSpawnTimer <= 0) {
-          spawnPipe();
-          pipeSpawnTimer = getCurrentSpawnInterval();
-        }
-      } else {
-        finishLineX -= speed * dt;
-        if (finishLineX <= player.x) {
-          triggerVictory();
-          return;
-        }
-      }
-
-      // Spawn Koin Emas setiap 10 detik setelah mencapai Senior Staff
-      if (currentLevelIdx >= 1 && finishLineX === null) {
-        coinSpawnTimer -= dt;
-        if (coinSpawnTimer <= 0) {
-          coinSpawnTimer = 10;
-          spawnBonusCoin();
-        }
-      }
-
-      // Update & cek tabrakan Koin Emas (+5 detik progres waktu)
-      for (let i = bonusCoins.length - 1; i >= 0; i--) {
-        const c = bonusCoins[i];
-        c.x -= speed * dt;
-        const dist = Math.hypot(player.x - c.x, player.y - c.y);
-        if (dist < player.radius + c.radius + 4) {
-          survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 5);
-          const promotedIdx = getCareerLevelIndex(survivalSeconds);
-          if (promotedIdx > currentLevelIdx) {
-            currentLevelIdx = promotedIdx;
-            if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
-              sfx.playCoin();
-              triggerVictory();
-              return;
-            }
-            sfx.playCoin();
-            showPromotionToast(CAREER_LEVELS[currentLevelIdx]);
-          } else {
-            sfx.playCoin();
-          }
-          updateCareerHUD();
-          floatingTexts.push({
-            x: c.x,
-            y: c.y - 18,
-            text: c.label,
-            life: 1.2,
-            maxLife: 1.2
-          });
-          bonusCoins.splice(i, 1);
-          continue;
-        }
-        if (c.x < -80) bonusCoins.splice(i, 1);
-      }
-
-      // Update & cek tabrakan pipa
-      const floorY = height - GROUND_HEIGHT;
-      for (let i = pipes.length - 1; i >= 0; i--) {
-        const p = pipes[i];
-        p.x -= speed * dt;
-
-        // Tambah skor jika berhasil melewati rintangan
-        if (!p.passed && p.x + p.width < player.x - player.radius) {
-          p.passed = true;
-          score++;
-          scoreDisplay.textContent = String(score);
-          sfx.playScore();
-
-          // Pencapaian 100 bintang: jadi Karyawan Tetap + progres waktu maju 10 detik
-          if (score === 100 && !permanentToastShown) {
-            permanentToastShown = true;
-            survivalSeconds = Math.min(FINISH_TIME_SEC, survivalSeconds + 10);
-            const promotedIdx = getCareerLevelIndex(survivalSeconds);
-            if (promotedIdx > currentLevelIdx) {
-              currentLevelIdx = promotedIdx;
-              if (CAREER_LEVELS[currentLevelIdx].name === "Vice President") {
-                triggerVictory();
-                return;
-              }
-            }
-            updateCareerHUD();
-            showCustomToast("Selamat kamu jadi Karyawan Tetap!");
-            floatingTexts.push({
-              x: player.x,
-              y: player.y - 24,
-              text: "+10 DETIK!",
-              life: 1.4,
-              maxLife: 1.4
-            });
-          }
-        }
-
-        // Cek tabrakan pemain dengan pipa atas / bawah
-        const hitX = player.x + player.radius - 4 > p.x && player.x - player.radius + 4 < p.x + p.width;
-        const hitTop = player.y - player.radius + 4 < p.topHeight;
-        const hitBottom = player.y + player.radius - 4 > p.topHeight + p.gap;
-        if (hitX && (hitTop || hitBottom)) {
-          triggerGameOver(p.data);
-          return;
-        }
-
-        if (p.x + p.width < -40) {
-          pipes.splice(i, 1);
-        }
-      }
-
-      // Cek jatuh ke lantai atau nabrak plafon
-      if (player.y + player.radius > floorY || player.y - player.radius < 0) {
-        triggerGameOver(null);
-      }
+      updateHUD();
     }
 
-    function drawOfficeBackground() {
-      const floorY = height - GROUND_HEIGHT;
+    function drawBackground() {
+      // Langit pastel kantor
+      const grad = ctx.createLinearGradient(0, 0, 0, height - groundH);
+      grad.addColorStop(0, "#bae6fd");
+      grad.addColorStop(0.55, "#fef9c3");
+      grad.addColorStop(1, "#fde68a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height - groundH);
 
-      // Dinding / suasana kantor lebih colorful & hangat (pastel sky -> krem hangat)
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
-      skyGrad.addColorStop(0, "#bae6fd");   // biru langit cerah
-      skyGrad.addColorStop(0.42, "#fef3c7"); // krem matahari hangat
-      skyGrad.addColorStop(0.78, "#fde68a"); // kuning lembut
-      skyGrad.addColorStop(1, "#fed7aa");    // persik hangat
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, width, floorY);
-
-      // Awan lembut bergerak pelan di balik jendela
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      for (let x = -bgScrollFar; x < width + 240; x += 240) {
+      // Jendela kantor & jam dinding (parallax)
+      const jOff = (bgScroll * 0.2) % 210;
+      for (let x = -210; x < width + 210; x += 210) {
+        const wx = x - jOff;
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.strokeStyle = "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(x + 48, 68, 18, 0, Math.PI * 2);
-        ctx.arc(x + 68, 62, 24, 0, Math.PI * 2);
-        ctx.arc(x + 92, 68, 17, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Gedung pencakar langit warna-warni (parallax jauh)
-      const farY = floorY - 210;
-      const bColors = ["#60a5fa", "#a78bfa", "#34d399", "#fb7185", "#fbbf24"];
-      for (let x = -bgScrollFar; x < width + 240; x += 240) {
-        const b1 = { bx: x + 0,   by: farY + 55, bw: 56, bh: 155, c: bColors[0] };
-        const b2 = { bx: x + 62,  by: farY + 10, bw: 72, bh: 200, c: bColors[1] };
-        const b3 = { bx: x + 140, by: farY + 70, bw: 48, bh: 140, c: bColors[2] };
-        const b4 = { bx: x + 194, by: farY + 35, bw: 42, bh: 175, c: bColors[3] };
-        [b1, b2, b3, b4].forEach((b) => {
-          ctx.fillStyle = b.c;
-          ctx.globalAlpha = 0.42;
-          roundRectPath(b.bx, b.by, b.bw, b.bh, 6);
-          ctx.fill();
-          // Jendela gedung kecil-kecil berwarna kuning/putih hangat
-          ctx.fillStyle = "#fef9c3";
-          ctx.globalAlpha = 0.65;
-          for (let wy = b.by + 12; wy < floorY - 18; wy += 18) {
-            for (let wx = b.bx + 8; wx < b.bx + b.bw - 12; wx += 14) {
-              ctx.fillRect(wx, wy, 7, 9);
-            }
-          }
-        });
-        ctx.globalAlpha = 1;
-      }
-
-      // Plafon & lampu gantung kantor (parallax tengah)
-      for (let x = -bgScrollMid; x < width + 180; x += 180) {
-        // Jendela kaca kantor bingkai cerah
-        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
-        ctx.lineWidth = 2.5;
-        roundRectPath(x + 16, 86, 114, 130, 12);
+        ctx.roundRect(wx + 20, 108, 118, 134, 14);
         ctx.fill();
         ctx.stroke();
-
-        // Pantulan cahaya diagonal di kaca
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
         ctx.beginPath();
-        ctx.moveTo(x + 30, 88);
-        ctx.lineTo(x + 56, 88);
-        ctx.lineTo(x + 28, 214);
-        ctx.lineTo(x + 18, 214);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // Kisi jendela
-        ctx.beginPath();
-        ctx.moveTo(x + 73, 86);
-        ctx.lineTo(x + 73, 216);
-        ctx.moveTo(x + 16, 151);
-        ctx.lineTo(x + 130, 151);
+        ctx.moveTo(wx + 79, 108); ctx.lineTo(wx + 79, 242);
+        ctx.moveTo(wx + 20, 175); ctx.lineTo(wx + 138, 175);
         ctx.stroke();
 
-        // Lampu gantung kantor modern warna kuning/teal
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x + 154, 0);
-        ctx.lineTo(x + 154, 34);
-        ctx.stroke();
-        ctx.fillStyle = "#0ea5e9";
-        ctx.beginPath();
-        ctx.arc(x + 154, 42, 13, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.arc(x + 154, 43, 6, 0, Math.PI);
-        ctx.fill();
-
-        // Papan pengumuman / sticky notes warna-warni di bawah jendela
-        const noteY = floorY - 122;
-        const notes = [
-          { dx: 22, dy: 0,  c: "#fde047" },
-          { dx: 42, dy: 4,  c: "#f472b6" },
-          { dx: 62, dy: -2, c: "#4ade80" },
-          { dx: 82, dy: 3,  c: "#60a5fa" }
-        ];
-        notes.forEach((n) => {
-          ctx.fillStyle = n.c;
-          ctx.globalAlpha = 0.85;
-          roundRectPath(x + n.dx, noteY + n.dy, 15, 15, 2);
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
-
-        // Jam dinding kantor kecil
+        // Jam dinding
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(x + 154, 118, 12, 0, Math.PI * 2);
+        ctx.arc(wx + 168, 128, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(x + 154, 118);
-        ctx.lineTo(x + 154, 110);
-        ctx.moveTo(x + 154, 118);
-        ctx.lineTo(x + 160, 120);
+        ctx.moveTo(wx + 168, 128); ctx.lineTo(wx + 168, 119);
+        ctx.moveTo(wx + 168, 128); ctx.lineTo(wx + 176, 132);
         ctx.stroke();
-
-        // Tanaman hias pot terakota di lantai
-        const potX = x + 138;
-        const potY = floorY - 26;
-        ctx.fillStyle = "#ea580c";
-        roundRectPath(potX, potY, 22, 26, 4);
-        ctx.fill();
-        ctx.fillStyle = "#c2410c";
-        roundRectPath(potX - 2, potY - 5, 26, 7, 3);
-        ctx.fill();
-        // Daun hijau segar
-        ctx.fillStyle = "#22c55e";
-        ctx.beginPath();
-        ctx.ellipse(potX + 5, potY - 14, 7, 13, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#16a34a";
-        ctx.beginPath();
-        ctx.ellipse(potX + 17, potY - 14, 7, 13, 0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#4ade80";
-        ctx.beginPath();
-        ctx.ellipse(potX + 11, potY - 18, 6, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
       }
-    }
 
-    function drawPipes() {
-      pipes.forEach((pipe) => {
-        const d = pipe.data;
-        const bottomY = pipe.topHeight + pipe.gap;
-        const bottomH = height - GROUND_HEIGHT - bottomY;
-
-        // Pipa Atas
-        ctx.fillStyle = d.color;
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 3;
-        roundRectPath(pipe.x, -8, pipe.width, pipe.topHeight + 8, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        // Cap atas
-        ctx.fillStyle = d.dark;
-        roundRectPath(pipe.x - 5, pipe.topHeight - 20, pipe.width + 10, 20, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        // Pipa Bawah
-        ctx.fillStyle = d.color;
-        roundRectPath(pipe.x, bottomY, pipe.width, bottomH + 8, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        // Cap bawah
-        ctx.fillStyle = d.dark;
-        roundRectPath(pipe.x - 5, bottomY, pipe.width + 10, 20, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        // Label teks rintangan di pipa atas dan pipa bawah sekaligus
-        ctx.save();
-        ctx.font = "900 10.5px 'Plus Jakarta Sans', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const lines = wrapText(d.label, pipe.width - 14);
-        const lineH = 13;
-        const boxH = lines.length * lineH + 10;
-        const centerX = pipe.x + pipe.width / 2;
-
-        // Helper kecil untuk menggambar kotak label
-        const drawLabelBox = (cy) => {
-          ctx.fillStyle = d.light;
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 2;
-          roundRectPath(pipe.x + 5, cy - boxH / 2, pipe.width - 10, boxH, 7);
+      // Siluet gedung pastel di bawah
+      const bOff = (bgScroll * 0.3) % 260;
+      const buildings = [
+        { dx: 0, w: 68, h: 170, c: "#d8b4fe" },
+        { dx: 74, w: 54, h: 130, c: "#86efac" },
+        { dx: 134, w: 56, h: 155, c: "#fdba74" },
+        { dx: 196, w: 58, h: 120, c: "#cbd5e1" }
+      ];
+      for (let x = -260; x < width + 260; x += 260) {
+        buildings.forEach(b => {
+          const bx = x + b.dx - bOff;
+          const by = height - groundH - b.h;
+          ctx.fillStyle = b.c;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, b.w, b.h, [10, 10, 0, 0]);
           ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#0f172a";
-          lines.forEach((line, idx) => {
-            const ly = cy - ((lines.length - 1) * lineH) / 2 + idx * lineH;
-            ctx.fillText(line, centerX, ly);
-          });
-        };
-
-        // 1. Gambar label pada pipa ATAS (jika ruangnya cukup)
-        if (pipe.topHeight > boxH + 18) {
-          const topCenterY = pipe.topHeight - 24 - Math.min(48, Math.max(0, (pipe.topHeight - boxH - 28) * 0.35));
-          drawLabelBox(topCenterY);
-        }
-
-        // 2. Gambar label pada pipa BAWAH (jika ruangnya cukup)
-        if (bottomH > boxH + 18) {
-          const bottomCenterY = bottomY + 24 + Math.min(48, Math.max(0, (bottomH - boxH - 28) * 0.35));
-          drawLabelBox(bottomCenterY);
-        }
-        ctx.restore();
-      });
-    }
-
-    function drawGround() {
-      const y = height - GROUND_HEIGHT;
-      // Lantai kantor warna kayu hangat & cerah
-      const floorGrad = ctx.createLinearGradient(0, y, 0, height);
-      floorGrad.addColorStop(0, "#fbbf24");
-      floorGrad.addColorStop(0.18, "#d97706");
-      floorGrad.addColorStop(1, "#92400e");
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, y, width, GROUND_HEIGHT);
-
-      // List atas lantai (karpet aksen biru cerah)
-      ctx.fillStyle = "#0ea5e9";
-      ctx.fillRect(0, y, width, 11);
-
-      // Motif papan kayu / garis lantai bergerak
-      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-      for (let x = -groundScroll; x < width + 64; x += 64) {
-        ctx.fillRect(x, y + 20, 32, 7);
-        ctx.fillRect(x + 22, y + 40, 28, 7);
+        });
       }
 
-      // Border pemisah lantai
+      // Lantai biru-cokelat seperti referensi
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(0, height - groundH, width, 12);
+      ctx.fillStyle = "#c2410c";
+      ctx.fillRect(0, height - groundH + 12, width, groundH - 12);
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
+      ctx.moveTo(0, height - groundH);
+      ctx.lineTo(width, height - groundH);
       ctx.stroke();
+
+      const tOff = bgScroll % 64;
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      for (let x = -64; x < width + 64; x += 64) {
+        ctx.fillRect(x - tOff, height - groundH + 26, 30, 8);
+        ctx.fillRect(x - tOff + 32, height - groundH + 46, 26, 8);
+      }
+    }
+
+    function drawPipeLabel(p, text, centerY) {
+      ctx.font = "900 14px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const maxW = p.w - 18;
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      words.forEach(w => {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+        else line = test;
+      });
+      if (line) lines.push(line);
+
+      const lineH = 17;
+      const boxH = lines.length * lineH + 12;
+      const boxX = p.x + 6;
+      const boxY = centerY - boxH / 2;
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, p.w - 12, boxH, 9);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      lines.forEach((l, i) => ctx.fillText(l, p.x + p.w / 2, boxY + 6 + lineH * i + lineH / 2));
+    }
+
+    function drawPipe(p) {
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+
+      // Pipa Atas
+      ctx.fillStyle = p.obs.color;
+      ctx.fillRect(p.x, 0, p.w, p.topH);
+      ctx.strokeRect(p.x, -4, p.w, p.topH + 4);
+      ctx.fillStyle = p.obs.dark;
+      ctx.fillRect(p.x - 5, p.topH - 20, p.w + 10, 20);
+      ctx.strokeRect(p.x - 5, p.topH - 20, p.w + 10, 20);
+
+      // Pipa Bawah
+      const botY = p.topH + p.gap;
+      const botH = height - groundH - botY;
+      ctx.fillStyle = p.obs.color;
+      ctx.fillRect(p.x, botY, p.w, botH);
+      ctx.strokeRect(p.x, botY, p.w, botH);
+      ctx.fillStyle = p.obs.dark;
+      ctx.fillRect(p.x - 5, botY, p.w + 10, 20);
+      ctx.strokeRect(p.x - 5, botY, p.w + 10, 20);
+
+      // Label Rintangan (disembunyikan pada Mode CEO)
+      if (!isCeoMode) {
+        if (p.topH >= 80) drawPipeLabel(p, p.obs.label, p.topH - 52);
+        if (botH >= 80) drawPipeLabel(p, p.obs.label, botY + 52);
+      }
     }
 
     function drawFinishLine() {
       if (finishLineX === null) return;
-      const lineW = 28;
-      const sq = 14;
-      const floorY = height - GROUND_HEIGHT;
-
-      // Pita kotak-kotak hitam putih vertikal
-      for (let py = 0; py < floorY; py += sq) {
-        const row = Math.floor(py / sq);
-        for (let col = 0; col < 2; col++) {
-          ctx.fillStyle = (row + col) % 2 === 0 ? "#0f172a" : "#ffffff";
-          ctx.fillRect(finishLineX + col * sq, py, sq, sq);
-        }
+      const sq = 16;
+      for (let y = 0; y < height - groundH; y += sq) {
+        const even = Math.floor(y / sq) % 2 === 0;
+        ctx.fillStyle = even ? "#0f172a" : "#ffffff";
+        ctx.fillRect(finishLineX, y, sq, sq);
+        ctx.fillStyle = even ? "#ffffff" : "#0f172a";
+        ctx.fillRect(finishLineX + sq, y, sq, sq);
       }
+    }
 
-      // Garis tepi emas
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(finishLineX, 0, lineW, floorY);
-
-      // Banner tulisan FINISH di atas
+    function drawBird() {
       ctx.save();
-      ctx.fillStyle = "#facc15";
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(bird.angle);
+      ctx.scale(1.18, 1.18);
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3;
-      roundRectPath(finishLineX - 24, 54, lineW + 48, 30, 8);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Kaki mungil melayang di belakang
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(-6, 17, 4.5, 3, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(2, 18, 4.5, 3, 0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
+      // Tas kerja mini di belakang (menggantikan buntut merah), bergerak sesuai lompatan
+      const bagSwing = Math.max(-0.55, Math.min(0.45, -bird.vy / 650));
+      const bagOffsetY = Math.max(-5, Math.min(6, bird.vy / 95));
+      ctx.save();
+      ctx.translate(-14, 5 + bagOffsetY);
+      ctx.rotate(-0.2 + bagSwing);
+      // Gagang tas
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -4, 3.5, Math.PI, 0);
+      ctx.stroke();
+      // Badan tas kerja
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.roundRect(-8, -3.5, 15, 11, 2.5);
+      ctx.fill();
+      ctx.stroke();
+      // Kancing / klip emas tas
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-2.5, 0.5, 4, 3);
+      ctx.restore();
+
+      // Badan chibi kemeja putih bulat
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 14, 10.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tangan mungil yang mengarah ke belakang memegang gagang tas kerja
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-8, 6);
+      ctx.lineTo(-14, 2 + bagOffsetY);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#0f172a";
+      ctx.stroke();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      // Telapak tangan mungil menggenggam gagang tas
+      ctx.fillStyle = "#fff7ed";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-14.5, 1.5 + bagOffsetY, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Kerah & dasi merah kecil rapi di depan
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(2, 2);
+      ctx.lineTo(6, 2);
+      ctx.lineTo(5, 11);
+      ctx.lineTo(3, 13);
+      ctx.lineTo(1, 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Kepala chibi bulat besar (kulit cerah)
+      ctx.fillStyle = "#fff7ed";
+      ctx.beginPath();
+      ctx.arc(3, -6, 13.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rambut poni rapi + jambul lucu di atas
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(2.5, -10.5, 13.8, Math.PI * 0.88, Math.PI * 2.12);
+      ctx.quadraticCurveTo(10, -8, 6, -12);
+      ctx.quadraticCurveTo(2, -7, -2, -12);
+      ctx.quadraticCurveTo(-7, -8, -11, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Jambul mungil di atas kepala
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.quadraticCurveTo(5, -29, 8, -23);
+      ctx.fill();
+      ctx.stroke();
+
+      // Mata bulat besar berkilau (kawaii)
       ctx.fillStyle = "#0f172a";
-      ctx.font = "900 13px 'Plus Jakarta Sans', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("FINISH", finishLineX + lineW / 2, 69);
+      ctx.beginPath();
+      ctx.arc(8.5, -5.5, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(9.6, -6.7, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(7.6, -4.4, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pipi merona oval imut
+      ctx.fillStyle = "rgba(251,113,133,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(4.5, -1.5, 3.6, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Senyum mungil ceria
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(9.5, -1.5, 2.6, 0.15, Math.PI * 0.85);
+      ctx.stroke();
+
       ctx.restore();
     }
 
-    function drawParticles() {
-      particles.forEach((p) => {
+    function draw() {
+      drawBackground();
+      drawFinishLine();
+      pipes.forEach(drawPipe);
+
+      // Koin emas
+      coins.forEach(c => {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    function drawBonusCoins() {
-      bonusCoins.forEach((c) => {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-
-        // Kilau halo emas
-        ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
-        ctx.beginPath();
-        ctx.arc(0, 0, c.radius + 7 + Math.sin(frameCount * 0.15) * 2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Lingkaran koin emas
-        const grad = ctx.createRadialGradient(-6, -6, 4, 0, 0, c.radius);
-        grad.addColorStop(0, "#fef08a");
-        grad.addColorStop(0.65, "#facc15");
-        grad.addColorStop(1, "#ca8a04");
-        ctx.fillStyle = grad;
+        ctx.translate(c.x, c.y + Math.sin(c.phase) * 4);
+        ctx.fillStyle = "#facc15";
         ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, c.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Label kecil di atas/tengah koin
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "900 10px 'Plus Jakarta Sans', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("💰", 0, -2);
-
-        // Badge teks THR / BONUS TAHUNAN / BISA CUTI
-        ctx.font = "900 9.5px 'Plus Jakarta Sans', system-ui, sans-serif";
-        const tw = ctx.measureText(c.label).width + 12;
+        // Kilau kecil di koin tanpa logo dolar
         ctx.fillStyle = "#fef9c3";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
-        roundRectPath(-tw / 2, c.radius - 6, tw, 18, 6);
+        ctx.beginPath();
+        ctx.ellipse(-4.5, -4.5, 3.2, 1.8, -0.6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
 
-        ctx.fillStyle = "#854d0e";
-        ctx.fillText(c.label, 0, c.radius + 3);
+        // Variasi tulisan bonus di atas koin
+        if (c.label) {
+          ctx.font = "900 10px 'Plus Jakarta Sans', sans-serif";
+          const tw = ctx.measureText(c.label).width + 12;
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.roundRect(-tw / 2, -c.r - 22, tw, 16, 6);
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.label, 0, -c.r - 14);
+        }
         ctx.restore();
       });
-    }
 
-    function drawFloatingTexts() {
-      floatingTexts.forEach((ft) => {
+      // Asap lompat
+      smokeParticles.forEach(sp => {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-        ctx.font = "900 14px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife) * 0.75;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      drawBird();
+
+      // Teks melayang (+5s / +1)
+      floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = "900 18px 'Plus Jakarta Sans', sans-serif";
         ctx.textAlign = "center";
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 4;
         ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = "#fde047";
+        ctx.fillStyle = "#facc15";
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       });
     }
 
-    function drawPlayer() {
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      ctx.rotate(player.rotation);
-
-      // Dasi merah berkibar di belakang
-      const waveOffset = Math.sin(frameCount * 0.25) * 4 + player.tieWave * 6;
-      ctx.fillStyle = "#dc2626";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-4, 6);
-      ctx.lineTo(-18, 12 + waveOffset);
-      ctx.lineTo(-22, 6 + waveOffset);
-      ctx.lineTo(-16, 2 + waveOffset * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Badan (kemeja putih kantor)
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.8;
-      roundRectPath(-14, 0, 26, 18, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      // ID Card lanyard biru
-      ctx.strokeStyle = "#2563eb";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-2, 2);
-      ctx.lineTo(2, 11);
-      ctx.stroke();
-      ctx.fillStyle = "#3b82f6";
-      ctx.fillRect(-1, 10, 6, 7);
-
-      // Kepala
-      ctx.fillStyle = "#fed7aa";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.arc(0, -6, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Rambut rapi karyawan
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.arc(-1, -10, 13.5, Math.PI * 1.05, Math.PI * 2.02);
-      ctx.quadraticCurveTo(10, -18, 12, -10);
-      ctx.quadraticCurveTo(0, -14, -14, -8);
-      ctx.closePath();
-      ctx.fill();
-
-      // Mata (kedip alami atau ekspresi kaget saat kalah)
-      ctx.fillStyle = "#0f172a";
-      if (gameState === "GAMEOVER") {
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(4, -9); ctx.lineTo(9, -4);
-        ctx.moveTo(9, -9); ctx.lineTo(4, -4);
-        ctx.stroke();
-      } else if (player.isBlinking) {
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(4, -7);
-        ctx.lineTo(10, -7);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(7, -7, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(7.8, -7.8, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Pipi merona tipis
-      ctx.fillStyle = "rgba(244, 63, 94, 0.3)";
-      ctx.beginPath();
-      ctx.arc(3, 0, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mulut
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (gameState === "GAMEOVER") {
-        ctx.arc(10, 3, 3.5, Math.PI, 0);
-      } else if (player.vy < -60) {
-        ctx.arc(10, 1, 3, 0, Math.PI * 2);
-      } else {
-        ctx.arc(9, -1, 4, 0.15, Math.PI * 0.75);
-      }
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function render() {
-      ctx.clearRect(0, 0, width, height);
-      drawOfficeBackground();
-      drawPipes();
-      drawBonusCoins();
-      drawFinishLine();
-      drawGround();
-      drawParticles();
-      drawPlayer();
-      drawFloatingTexts();
-    }
-
-    // -------------------------------------------------------------------------
-    // 8. LOOP UTAMA PERMAINAN (60 FPS)
-    // -------------------------------------------------------------------------
-    function gameLoop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      const dt = (timestamp - lastTime) / 1000;
-      lastTime = timestamp;
-
+    function gameLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
       update(dt);
-      render();
-
+      draw();
       requestAnimationFrame(gameLoop);
     }
 
-    window.onload = function () {
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("load", () => {
       resizeCanvas();
+      lastTime = performance.now();
       requestAnimationFrame(gameLoop);
-    };
-
-    // -------------------------------------------------------------------------
-    // 9. EVENT LISTENER (TOMBOL, KEYBOARD & SENTUHAN LAYAR)
-    // -------------------------------------------------------------------------
-    if (modalStartWorkBtn) {
-      modalStartWorkBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startGame();
-      });
-    }
-
-    if (startBtn) {
-      startBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startGame();
-      });
-    }
-
-    if (toggleStoryBtn && storyModal) {
-      toggleStoryBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        storyModal.classList.remove("hidden");
-      });
-    }
-
-    if (restartBtn) {
-      restartBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (restartBtn.dataset.mode === "continue") {
-          continueGameFromFail();
-        } else {
-          startGame();
-        }
-      });
-    }
-
-    if (resignBtn && resignModal) {
-      resignBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        gameOverScreen.classList.add("hidden");
-        resignModal.classList.remove("hidden");
-      });
-    }
-
-    if (closeResignBtn && resignModal) {
-      closeResignBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        resignModal.classList.add("hidden");
-        if (storyModal) storyModal.classList.remove("hidden");
-        gameState = "START";
-      });
-    }
-
-    if (victoryRestartBtn) {
-      victoryRestartBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startGame();
-      });
-    }
-
-    if (muteBtn) {
-      muteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isMuted = sfx.toggleMute();
-        soundOnIcon.classList.toggle("hidden", isMuted);
-        soundOffIcon.classList.toggle("hidden", !isMuted);
-      });
-    }
-
-    // Lompat dengan klik / ketuk layar pada canvas
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (gameState === "PLAYING") {
-        flap();
-      }
     });
-
-    // Lompat dengan tombol Spasi atau Panah Atas
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp") {
-        e.preventDefault();
-        if (gameState === "PLAYING") {
-          flap();
-        }
-      }
-    });
+    resizeCanvas();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
