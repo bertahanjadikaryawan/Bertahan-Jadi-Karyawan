@@ -1116,19 +1116,23 @@
       pipeTimer -= dt;
       if (pipeTimer <= 0 && finishLineX === null) {
         const obs = pickObstacle();
-        const gap = isCeoMode ? 185 : (isDirectorMode ? 156 : Math.max(150, 182 - careerIndex * 5));
+        const gap = isCeoMode ? 190 : (isDirectorMode ? 166 : Math.max(162, 192 - careerIndex * 5));
         const minTop = 76;
         const maxTop = Math.max(minTop + 30, height - groundH - gap - 76);
         const topH = minTop + Math.random() * (maxTop - minTop);
+        const pipeW = 140;
+        const minGapX = isCeoMode ? 245 : (isDirectorMode ? 290 : 320 + careerIndex * 18);
+        const lastPipe = pipes[pipes.length - 1];
+        const spawnX = Math.max(width + 24, lastPipe ? lastPipe.x + pipeW + minGapX : width + 24);
         pipes.push({
-          x: width + 24,
-          w: 140,
+          x: spawnX,
+          w: pipeW,
           topH,
           gap,
           passed: false,
           obs
         });
-        pipeTimer = isCeoMode ? 0.95 : (isDirectorMode ? 1.05 : Math.max(1.25, 1.85 - careerIndex * 0.1));
+        pipeTimer = (minGapX + pipeW) / Math.max(1, scrollSpeed);
       }
 
       // Koin emas muncul 1 kali di tiap level karier mulai Senior Staff s/d Direktur (dan rutin di mode CEO)
