@@ -385,8 +385,8 @@
             if (AC) {
               this.ctx = new AC();
               this.bgmGain = this.ctx.createGain();
-              // Volume musik & ambience diperkeras agar lebih terasa
-              this.bgmGain.gain.value = this.muted ? 0 : 0.65;
+              // Volume musik & ambience dikecilkan sedikit agar efek karakter lebih menonjol
+              this.bgmGain.gain.value = this.muted ? 0 : 0.42;
               this.bgmGain.connect(this.ctx.destination);
             }
           }
@@ -397,7 +397,7 @@
       toggleMute() {
         this.muted = !this.muted;
         if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.05);
+          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.05);
         }
         return this.muted;
       }
@@ -646,20 +646,35 @@
       flap() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        // Efek boing-pop chibi yang lucu dan memantul
+        // Efek boing-pop-pip chibi yang lebih kencang, memantul, dan lucu
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.075);
-        osc.frequency.exponentialRampToValueAtTime(480, now + 0.13);
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.155);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + 0.19);
+
+        // Tambahan bunyi "pip" kecil bernada tinggi di awal agar makin gemas
+        const pop = this.ctx.createOscillator();
+        const popGain = this.ctx.createGain();
+        pop.type = "sine";
+        pop.frequency.setValueAtTime(620, now);
+        pop.frequency.exponentialRampToValueAtTime(1120, now + 0.05);
+        popGain.gain.setValueAtTime(0.001, now);
+        popGain.gain.linearRampToValueAtTime(0.16, now + 0.008);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        pop.connect(popGain);
+        popGain.connect(this.ctx.destination);
+        pop.start(now);
+        pop.stop(now + 0.07);
       }
       coin() {
         this.beep(987.77, 987.77, 0.06, "sine", 0.14);
