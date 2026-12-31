@@ -182,12 +182,9 @@
       <div class="pop-in w-full max-w-xs bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
         <div class="text-4xl mb-1">☕</div>
         <h2 class="text-xl font-black text-slate-900">Istirahat Sebentar!</h2>
-        <p class="text-xs font-semibold text-slate-600 mt-1">Game sedang dijeda. Ambil kopi dulu biar makin fokus!</p>
+        <p class="text-xs font-semibold text-slate-600 mt-1">Napas dulu kerjanya. Tubuh juga butuh istirahat</p>
         <button id="resumeBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-base py-3 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#065f46] cursor-pointer">
-          ▶️ Lanjutkan
-        </button>
-        <button id="pauseRestartBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
-          🔄 Ulang Dari Staff
+          ▶️ Lanjut Kerja Lagi
         </button>
       </div>
     </div>
@@ -258,14 +255,38 @@
             Selamat! Kamu berhasil mencapai level karier tertinggi. Keren, gajimu udah gede banget nih!
           </p>
           <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-relaxed mt-2">
-            Tapi, ada kabar baik. CEO merekomendasikan kamu menjadi Direktur, gas nggak?
+            Lanjut nggak jadi Vice President?
           </p>
         </div>
         <button id="becomeDirectorBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
-          Gas, Jadi Direktur!
+          Lanjut dong!
         </button>
         <button id="declineDirectorBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
-          Nggak dulu deh, udah gede juga gajinya
+          Nggak dulu deh, takut kerjaannya makin berat
+        </button>
+      </div>
+    </div>
+
+    <!-- Pop-up Finish Vice President (Tawaran Kursi Direksi) -->
+    <div id="vpFinishModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[3px]">
+      <div class="pop-in w-full max-w-sm bg-[#fffdf7] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_10px_0_#0f172a] text-center">
+        <div class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">👑</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Vice President Selesai</div>
+            <h2 class="text-xl font-black text-slate-900">Tawaran Direksi!</h2>
+          </div>
+        </div>
+        <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-500 rounded-2xl p-4 text-center">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-relaxed">
+            Ada kabar baik buat kamu. Karena kursi Direksi masih kosong, CEO ingin kamu yang mengisinya. Ini tawaran jabatan yang menarik banget. Gas nggak?
+          </p>
+        </div>
+        <button id="vpAcceptDirectorBtn" type="button" class="ctrl-btn mt-4 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_6px_0_#065f46] cursor-pointer">
+          Gas, Jadi Direktur!
+        </button>
+        <button id="vpStayBtn" type="button" class="ctrl-btn mt-2.5 w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#334155] cursor-pointer">
+          Jadi Vice President aja, gajinya udah gede
         </button>
       </div>
     </div>
@@ -353,6 +374,11 @@
         this.muted = false;
         this.bgmGain = null;
         this.bgmTimer = null;
+        this.ambienceTimer = null;
+        this.typingTimer = null;
+        this.chatTimer = null;
+        this.murmurTimer = null;
+        this.phoneTimer = null;
         this.chordIdx = 0;
         this.stepIdx = 0;
         this.activeTempoMs = 0;
@@ -365,7 +391,8 @@
             if (AC) {
               this.ctx = new AC();
               this.bgmGain = this.ctx.createGain();
-              this.bgmGain.gain.value = this.muted ? 0 : 0.25;
+              // Volume musik & ambience diperkeras agar lebih terasa
+              this.bgmGain.gain.value = this.muted ? 0 : 0.65;
               this.bgmGain.connect(this.ctx.destination);
             }
           }
@@ -376,9 +403,142 @@
       toggleMute() {
         this.muted = !this.muted;
         if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.25, this.ctx.currentTime, 0.05);
+          this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.05);
         }
         return this.muted;
+      }
+
+      playKeyClick(when, isSpace = false) {
+        if (!this.ctx || !this.bgmGain || this.muted) return;
+        const t = when ?? this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isSpace ? "triangle" : "square";
+        osc.frequency.setValueAtTime(isSpace ? 260 + Math.random() * 60 : 850 + Math.random() * 650, t);
+        osc.frequency.exponentialRampToValueAtTime(isSpace ? 95 : 220, t + 0.022);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(isSpace ? 0.09 : 0.055, t + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+        osc.connect(gain);
+        gain.connect(this.bgmGain);
+        osc.start(t);
+        osc.stop(t + 0.03);
+      }
+
+      playTypingBurst() {
+        if (!this.ctx || !this.bgmGain || this.muted || gameState !== "PLAYING") return;
+        const now = this.ctx.currentTime;
+        const strokes = 4 + Math.floor(Math.random() * 8);
+        let cursor = 0;
+        for (let i = 0; i < strokes; i++) {
+          const isSpace = i === strokes - 1 && Math.random() < 0.45;
+          this.playKeyClick(now + cursor, isSpace);
+          cursor += isSpace ? 0.14 + Math.random() * 0.08 : 0.055 + Math.random() * 0.065;
+        }
+      }
+
+      playChatPing() {
+        if (!this.ctx || !this.bgmGain || this.muted || gameState !== "PLAYING") return;
+        const now = this.ctx.currentTime;
+        const notes = Math.random() < 0.5 ? [1046.5, 1396.91] : [880, 1174.66];
+        notes.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.09 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.09 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.25);
+        });
+      }
+
+      playOfficeMurmur() {
+        if (!this.ctx || !this.bgmGain || this.muted || gameState !== "PLAYING") return;
+        // Simulasi obrolan samar rekan kerja di latar belakang (babble syllables)
+        const now = this.ctx.currentTime;
+        const syllables = 3 + Math.floor(Math.random() * 4);
+        let cursor = 0;
+        for (let i = 0; i < syllables; i++) {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          const dur = 0.09 + Math.random() * 0.08;
+          const baseFreq = 160 + Math.random() * 140;
+
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(baseFreq, now + cursor);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * (0.85 + Math.random() * 0.3), now + cursor + dur);
+
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(520 + Math.random() * 480, now + cursor);
+          filter.Q.value = 3.2;
+
+          gain.gain.setValueAtTime(0.0001, now + cursor);
+          gain.gain.linearRampToValueAtTime(0.075, now + cursor + dur * 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + cursor + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(now + cursor);
+          osc.stop(now + cursor + dur + 0.02);
+          cursor += dur + 0.03 + Math.random() * 0.05;
+        }
+      }
+
+      playPhoneRing() {
+        if (!this.ctx || !this.bgmGain || this.muted || gameState !== "PLAYING") return;
+        const now = this.ctx.currentTime;
+        for (let r = 0; r < 2; r++) {
+          const start = now + r * 0.24;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1400, start);
+          osc.frequency.setValueAtTime(1100, start + 0.06);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.06, start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.16);
+          osc.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(start);
+          osc.stop(start + 0.18);
+        }
+      }
+
+      startOfficeAmbience() {
+        if (this.typingTimer) return;
+        const loopTyping = () => {
+          if (gameState === "PLAYING" && !this.muted) this.playTypingBurst();
+          this.typingTimer = setTimeout(loopTyping, 650 + Math.random() * 900);
+        };
+        const loopChat = () => {
+          if (gameState === "PLAYING" && !this.muted) this.playChatPing();
+          this.chatTimer = setTimeout(loopChat, 3800 + Math.random() * 4200);
+        };
+        const loopMurmur = () => {
+          if (gameState === "PLAYING" && !this.muted) this.playOfficeMurmur();
+          this.murmurTimer = setTimeout(loopMurmur, 2400 + Math.random() * 2800);
+        };
+        const loopPhone = () => {
+          if (gameState === "PLAYING" && !this.muted) this.playPhoneRing();
+          this.phoneTimer = setTimeout(loopPhone, 9500 + Math.random() * 7000);
+        };
+        loopTyping();
+        this.chatTimer = setTimeout(loopChat, 2600);
+        this.murmurTimer = setTimeout(loopMurmur, 1800);
+        this.phoneTimer = setTimeout(loopPhone, 7500);
+      }
+
+      stopOfficeAmbience() {
+        if (this.typingTimer) { clearTimeout(this.typingTimer); this.typingTimer = null; }
+        if (this.chatTimer) { clearTimeout(this.chatTimer); this.chatTimer = null; }
+        if (this.murmurTimer) { clearTimeout(this.murmurTimer); this.murmurTimer = null; }
+        if (this.phoneTimer) { clearTimeout(this.phoneTimer); this.phoneTimer = null; }
       }
 
       startBGM() {
@@ -393,68 +553,23 @@
         if (this.bgmTimer && this.activeTempoMs === tempoMs) return;
         this.stopBGM();
         this.activeTempoMs = tempoMs;
+        this.startOfficeAmbience();
 
-        const progressions = [
-          [
-            [261.63, 329.63, 392.00, 493.88],
-            [220.00, 261.63, 329.63, 392.00],
-            [174.61, 220.00, 261.63, 329.63],
-            [196.00, 246.94, 293.66, 392.00]
-          ],
-          [
-            [261.63, 329.63, 392.00, 523.25],
-            [246.94, 311.13, 392.00, 493.88],
-            [220.00, 261.63, 329.63, 440.00],
-            [196.00, 246.94, 349.23, 392.00]
-          ],
-          [
-            [220.00, 261.63, 329.63, 392.00],
-            [174.61, 220.00, 261.63, 349.23],
-            [196.00, 246.94, 293.66, 392.00],
-            [207.65, 261.63, 311.13, 415.30]
-          ],
-          [
-            [220.00, 311.13, 392.00, 466.16],
-            [196.00, 293.66, 349.23, 440.00],
-            [174.61, 261.63, 311.13, 392.00],
-            [164.81, 246.94, 329.63, 392.00]
-          ],
-          [
-            [293.66, 349.23, 440.00, 523.25],
-            [277.18, 329.63, 415.30, 523.25],
-            [261.63, 311.13, 392.00, 493.88],
-            [246.94, 293.66, 369.99, 466.16]
-          ],
-          [
-            [329.63, 392.00, 493.88, 622.25],
-            [311.13, 369.99, 466.16, 587.33],
-            [293.66, 349.23, 440.00, 554.37],
-            [277.18, 329.63, 415.30, 523.25]
-          ],
-          [
-            [349.23, 415.30, 523.25, 659.25],
-            [329.63, 415.30, 493.88, 622.25],
-            [311.13, 392.00, 466.16, 587.33],
-            [293.66, 369.99, 440.00, 554.37]
-          ],
-          [
-            [392.00, 466.16, 587.33, 739.99],
-            [369.99, 440.00, 554.37, 698.46],
-            [349.23, 415.30, 523.25, 659.25],
-            [329.63, 415.30, 493.88, 659.25]
-          ]
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 392.00]
         ];
 
         const playStep = () => {
-          if (this.muted || !this.ctx || gameState !== "PLAYING") return;
+          if (!this.ctx || !this.bgmGain || this.muted || gameState !== "PLAYING") return;
           const now = this.ctx.currentTime;
           const tier = isCeoMode
             ? 7
             : (isDirectorMode ? 6 : Math.min(CAREER_LEVELS.length - 1, careerIndex));
-          const chords = progressions[tier] || progressions[0];
-          const barIdx = Math.floor(this.stepIdx / 4) % chords.length;
           const beatInBar = this.stepIdx % 4;
-          const chord = chords[barIdx];
+          const chord = chords[Math.floor(this.stepIdx / 4) % chords.length];
 
           // Bass / pulse yang makin tegas di level tinggi
           const bassOsc = this.ctx.createOscillator();
@@ -463,7 +578,7 @@
           const bassFreq = beatInBar === 3 && tier >= 2 ? chord[0] * 1.5 : chord[0] * 0.5;
           bassOsc.frequency.setValueAtTime(bassFreq, now);
           bassGain.gain.setValueAtTime(0.001, now);
-          bassGain.gain.linearRampToValueAtTime(0.09 + tier * 0.012, now + 0.02);
+          bassGain.gain.linearRampToValueAtTime(0.16 + tier * 0.018, now + 0.02);
           bassGain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.9);
           bassOsc.connect(bassGain);
           bassGain.connect(this.bgmGain);
@@ -480,7 +595,7 @@
             leadOsc.frequency.exponentialRampToValueAtTime(noteFreq * 1.03, now + (tempoMs / 1000) * 0.5);
           }
           leadGain.gain.setValueAtTime(0.001, now);
-          leadGain.gain.linearRampToValueAtTime(tier >= 5 ? 0.055 : 0.08, now + 0.02);
+          leadGain.gain.linearRampToValueAtTime(tier >= 5 ? 0.11 : 0.15, now + 0.02);
           leadGain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.85);
           leadOsc.connect(leadGain);
           leadGain.connect(this.bgmGain);
@@ -493,7 +608,7 @@
             const clickGain = this.ctx.createGain();
             clickOsc.type = "square";
             clickOsc.frequency.setValueAtTime(beatInBar % 2 === 1 ? 1850 : 1250, now);
-            clickGain.gain.setValueAtTime(beatInBar % 2 === 1 ? 0.045 : 0.022, now);
+            clickGain.gain.setValueAtTime(beatInBar % 2 === 1 ? 0.08 : 0.045, now);
             clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
             clickOsc.connect(clickGain);
             clickGain.connect(this.bgmGain);
@@ -513,41 +628,8 @@
           clearInterval(this.bgmTimer);
           this.bgmTimer = null;
         }
+        this.stopOfficeAmbience();
         this.activeTempoMs = 0;
-      }
-      flap() {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const pitchBoost = isCeoMode ? 1.22 : (isDirectorMode ? 1.14 : 1 + careerIndex * 0.035);
-
-        // Efek boing-pop lucu saat lompat
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(340 * pitchBoost, now);
-        osc.frequency.exponentialRampToValueAtTime(790 * pitchBoost, now + 0.075);
-        osc.frequency.exponentialRampToValueAtTime(520 * pitchBoost, now + 0.14);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.16);
-
-        // Chirp kecil di ujung lompatan
-        const chirp = this.ctx.createOscillator();
-        const chirpGain = this.ctx.createGain();
-        chirp.type = "triangle";
-        chirp.frequency.setValueAtTime(720 * pitchBoost, now + 0.05);
-        chirp.frequency.exponentialRampToValueAtTime(1180 * pitchBoost, now + 0.13);
-        chirpGain.gain.setValueAtTime(0.001, now + 0.05);
-        chirpGain.gain.linearRampToValueAtTime(0.08, now + 0.065);
-        chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        chirp.connect(chirpGain);
-        chirpGain.connect(this.ctx.destination);
-        chirp.start(now + 0.05);
-        chirp.stop(now + 0.15);
       }
       beep(startFreq, endFreq, duration, type = "sine", volume = 0.12) {
         if (this.muted || !this.ctx) return;
@@ -566,6 +648,24 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + duration + 0.02);
+      }
+      flap() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Efek boing-pop chibi yang lucu dan memantul
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.075);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.13);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
       }
       coin() {
         this.beep(987.77, 987.77, 0.06, "sine", 0.14);
@@ -609,7 +709,7 @@
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
         "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
         "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
-        "GALAU", "JAJAN KE MR. YOS"
+        "GALAU", "BELI ROTI KE MR. YOS"
       ],
       senior: [
         "GAGAL CUTI", "DIPANGGIL BOS", "MULES", "DIAJAK KE WARNA",
@@ -617,7 +717,7 @@
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
         "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
         "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
-        "GALAU", "JAJAN KE MR. YOS", "MEETING DI GRAHA",
+        "GALAU", "BELI ROTI KE MR. YOS", "MEETING DI GRAHA",
         "MEETING DI RUANG STUDIO", "MEETING DI B2 01", "MEETING DI B2 02",
         "MEETING DI B1", "MEETING DI CARDIG", "PRESENTASI"
       ],
@@ -627,7 +727,7 @@
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "BIKIN IOM", "BIKIN MOM",
         "MAIN INSTAGRAM", "MAIN TIKTOK", "NITIP JAJANAN", "FOTO SELFIE",
         "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE", "SEBAT", "CURHAT",
-        "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER", "MEETING DI GRAHA",
+        "GALAU", "BELI ROTI KE MR. YOS", "MEETING SAMA MANAGER", "MEETING DI GRAHA",
         "MEETING DI RUANG STUDIO", "MEETING DI B2 01", "MEETING DI B2 02",
         "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT", "MASUK ANGIN",
         "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM"
@@ -637,7 +737,7 @@
         "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
         "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
-        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "SEBAT", "CURHAT", "GALAU", "BELI ROTI KE MR. YOS", "MEETING SAMA MANAGER",
         "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
         "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
         "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
@@ -649,7 +749,7 @@
         "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
         "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
-        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "SEBAT", "CURHAT", "GALAU", "BELI ROTI KE MR. YOS", "MEETING SAMA MANAGER",
         "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
         "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
         "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
@@ -661,7 +761,7 @@
         "BELI KOPI JAGO", "BELI KOPI STORIA", "KEBELET BUANG AIR",
         "KEYBOARD RUSAK", "LAPTOP NGEHANG", "MAIN INSTAGRAM", "MAIN TIKTOK",
         "NITIP JAJANAN", "FOTO SELFIE", "NGEWAR TIKET KONSER", "CHECK OUT SHOPEE",
-        "SEBAT", "CURHAT", "GALAU", "JAJAN KE MR. YOS", "MEETING SAMA MANAGER",
+        "SEBAT", "CURHAT", "GALAU", "BELI ROTI KE MR. YOS", "MEETING SAMA MANAGER",
         "MEETING DI GRAHA", "MEETING DI RUANG STUDIO", "MEETING DI B2 01",
         "MEETING DI B2 02", "MEETING DI B1", "MEETING DI CARDIG", "BIKIN REPORT",
         "MASUK ANGIN", "COACHING TIM", "BIKIN LAPORAN", "NGANTUK", "CEK KPI TIM",
@@ -728,6 +828,11 @@
     let coinTimer = 3.2;
     let lastTime = performance.now();
 
+    let isVpMode = false;
+    let vpElapsed = 0;
+    const VP_DURATION = 120; // 2 menit
+    const VP_SPEED = 435;
+
     let isDirectorMode = false;
     let directorElapsed = 0;
     const DIRECTOR_DURATION = 120; // 2 menit
@@ -757,7 +862,7 @@
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      bird.x = Math.max(82, Math.min(115, width * 0.25));
+      bird.x = Math.max(82, Math.min(118, width * 0.25));
     }
 
     function formatTime(sec) {
@@ -766,22 +871,24 @@
     }
 
     function updateHUD() {
-      const curTitle = isCeoMode ? "Calon CEO" : (isDirectorMode ? "Direktur" : CAREER_LEVELS[careerIndex].title);
-      const nextLvl = (isDirectorMode || isCeoMode) ? null : CAREER_LEVELS[careerIndex + 1];
+      const curTitle = isCeoMode ? "Calon CEO" : (isDirectorMode ? "Direktur" : (isVpMode ? "Vice President" : CAREER_LEVELS[careerIndex].title));
+      const nextLvl = (isDirectorMode || isCeoMode || isVpMode) ? null : CAREER_LEVELS[careerIndex + 1];
 
       document.getElementById("scoreDisplay").textContent = isCeoMode ? ceoCoins : score;
       document.getElementById("careerBadge").textContent = curTitle;
       document.getElementById("careerCurrentLabel").textContent = curTitle;
-      document.getElementById("careerNextLabel").textContent = isCeoMode ? "CEO" : (isDirectorMode ? "CEO" : (nextLvl ? nextLvl.title : "Puncak Karier"));
+      document.getElementById("careerNextLabel").textContent = isCeoMode ? "CEO" : (isDirectorMode ? "CEO" : (isVpMode ? "Direktur" : (nextLvl ? nextLvl.title : "Puncak Karier")));
 
       const curMin = CAREER_LEVELS[careerIndex].minTime;
       const pct = isCeoMode
         ? Math.max(0, Math.min(100, (ceoCoins / CEO_COIN_TARGET) * 100))
         : (isDirectorMode
           ? Math.max(0, Math.min(100, (directorElapsed / DIRECTOR_DURATION) * 100))
-          : (nextLvl
-            ? Math.max(0, Math.min(100, ((elapsedTime - curMin) / (nextLvl.minTime - curMin)) * 100))
-            : 100));
+          : (isVpMode
+            ? Math.max(0, Math.min(100, (vpElapsed / VP_DURATION) * 100))
+            : (nextLvl
+              ? Math.max(0, Math.min(100, ((elapsedTime - curMin) / (nextLvl.minTime - curMin)) * 100))
+              : 100)));
       document.getElementById("careerProgressFill").style.width = `${pct}%`;
     }
 
@@ -811,7 +918,7 @@
     function hideAllModals() {
       [
         "startScreen", "pauseModal", "gameOverScreen", "resignModal",
-        "victoryModal", "directorFinishModal", "ceoMessageModal", "ceoVictoryModal"
+        "victoryModal", "vpFinishModal", "directorFinishModal", "ceoMessageModal", "ceoVictoryModal"
       ].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
@@ -820,6 +927,8 @@
       score = 0;
       elapsedTime = 0;
       careerIndex = 0;
+      isVpMode = false;
+      vpElapsed = 0;
       isDirectorMode = false;
       isCeoMode = false;
       ceoCoins = 0;
@@ -849,19 +958,17 @@
     }
 
     function continueGame() {
-      sfx.init();
       if (isCeoMode) {
         startCeoMode();
         return;
       }
-      pipes = pipes.filter(p => p.x > bird.x + 170);
-      coins = coins.filter(c => c.x > bird.x + 120);
-      smokeParticles = [];
-      floatingTexts = [];
-      pipeTimer = 1.0;
+      sfx.init();
+      pipes = pipes.filter((p) => p.x > bird.x + 220);
+      coins = coins.filter((c) => c.x > bird.x + 120);
       bird.y = (height - groundH) * 0.45;
-      bird.vy = -240;
+      bird.vy = -250;
       bird.angle = 0;
+      pipeTimer = 0.8;
 
       updateHUD();
       hideAllModals();
@@ -873,8 +980,39 @@
       lastTime = performance.now();
     }
 
+    function startVpMode() {
+      sfx.init();
+      isVpMode = true;
+      isDirectorMode = false;
+      isCeoMode = false;
+      vpElapsed = 0;
+      finishLineX = null;
+      scrollSpeed = VP_SPEED;
+      pipes = [];
+      coins = [];
+      smokeParticles = [];
+      floatingTexts = [];
+      pipeTimer = 0.85;
+      coinTimer = 3.0;
+      bird.y = (height - groundH) * 0.45;
+      bird.vy = -250;
+      bird.angle = 0;
+
+      updateHUD();
+      hideAllModals();
+      document.getElementById("hud").classList.remove("hidden");
+      gameState = "PLAYING";
+      sfx.promo();
+      showPromoToast("👑 Vice President");
+      sfx.startBGM();
+      sfx.flap();
+      spawnJumpSmoke();
+      lastTime = performance.now();
+    }
+
     function startDirectorMode() {
       sfx.init();
+      isVpMode = false;
       isDirectorMode = true;
       isCeoMode = false;
       directorElapsed = 0;
@@ -934,6 +1072,7 @@
 
     function backToStartScreen() {
       sfx.stopBGM();
+      isVpMode = false;
       isDirectorMode = false;
       isCeoMode = false;
       gameState = "START";
@@ -945,10 +1084,13 @@
     function togglePause() {
       if (gameState === "PLAYING") {
         gameState = "PAUSED";
+        sfx.stopBGM();
         document.getElementById("pauseModal").classList.remove("hidden");
       } else if (gameState === "PAUSED") {
         gameState = "PLAYING";
         document.getElementById("pauseModal").classList.add("hidden");
+        sfx.init();
+        sfx.startBGM();
         lastTime = performance.now();
       }
     }
@@ -1002,7 +1144,6 @@
     document.getElementById("restartBtn").addEventListener("click", continueGame);
     document.getElementById("pauseBtn").addEventListener("click", togglePause);
     document.getElementById("resumeBtn").addEventListener("click", togglePause);
-    document.getElementById("pauseRestartBtn").addEventListener("click", startGame);
 
     document.getElementById("resignBtn").addEventListener("click", () => {
       if (isCeoMode) {
@@ -1014,8 +1155,11 @@
     });
     document.getElementById("closeResignBtn").addEventListener("click", backToStartScreen);
 
-    document.getElementById("becomeDirectorBtn").addEventListener("click", startDirectorMode);
+    document.getElementById("becomeDirectorBtn").addEventListener("click", startVpMode);
     document.getElementById("declineDirectorBtn").addEventListener("click", backToStartScreen);
+
+    document.getElementById("vpAcceptDirectorBtn").addEventListener("click", startDirectorMode);
+    document.getElementById("vpStayBtn").addEventListener("click", backToStartScreen);
 
     document.getElementById("readyCeoBtn").addEventListener("click", () => {
       document.getElementById("directorFinishModal").classList.add("hidden");
@@ -1062,6 +1206,23 @@
       elapsedTime += dt;
       if (isCeoMode) {
         // Kecepatan tinggi fokus kumpulin 100 koin
+      } else if (isVpMode) {
+        vpElapsed += dt;
+        scrollSpeed = VP_SPEED + (vpElapsed / VP_DURATION) * 35;
+        if (vpElapsed >= VP_DURATION - 2.5 && finishLineX === null) {
+          finishLineX = width + 180;
+        }
+        if (finishLineX !== null) {
+          finishLineX -= scrollSpeed * dt;
+          if (bird.x >= finishLineX) {
+            updateHUD();
+            gameState = "VICTORY";
+            sfx.stopBGM();
+            sfx.promo();
+            document.getElementById("vpFinishModal").classList.remove("hidden");
+            return;
+          }
+        }
       } else if (isDirectorMode) {
         directorElapsed += dt;
         if (directorElapsed >= DIRECTOR_DURATION - 2.5 && finishLineX === null) {
