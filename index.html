@@ -962,7 +962,7 @@
 
     function showPromoToast(text) {
       const el = document.getElementById("promoToast");
-      document.getElementById("promoToastText").textContent = text.startsWith("Sekarang") || text.includes("Koin") ? text : `Sekarang kamu jadi ${text}!`;
+      document.getElementById("promoToastText").textContent = text;
       el.classList.remove("hidden", "promo-show");
       void el.offsetWidth;
       el.classList.add("promo-show");
@@ -1430,10 +1430,10 @@
         if (!p.passed && p.x + p.w < bird.x) {
           p.passed = true;
           score += 1;
-          if (!isCeoMode && !pkwttAnnounced && score >= 80) {
+          if (!isCeoMode && !pkwttAnnounced && score >= 60) {
             pkwttAnnounced = true;
             sfx.promo();
-            showPromoToast("Selamat kamu diangkat menjadi PKWTT oleh HR!");
+            showPromoToast("Selamat kamu menjadi karyawan PKWTT!");
           }
         }
         if (p.x + p.w < -40) pipes.splice(i, 1);
