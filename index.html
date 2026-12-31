@@ -203,12 +203,6 @@
           </p>
         </div>
 
-        <div class="mt-3.5 bg-amber-50 border-2 border-amber-400 rounded-2xl py-2.5 px-2">
-          <div class="text-[10px] font-extrabold uppercase text-amber-700">Waktu Bertahan</div>
-          <div id="finalTime" class="text-xl font-black text-slate-900 tabular-nums">00:00</div>
-          <div id="finalLevel" class="text-[11px] font-extrabold text-amber-800 mt-0.5 truncate">💼 Staff</div>
-        </div>
-
         <button id="restartBtn" type="button" class="ctrl-btn mt-3.5 w-full bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-2 border-slate-900 shadow-[0_5px_0_#065f46] cursor-pointer">
           💼 Ayo Kerja Lagi!
         </button>
@@ -273,7 +267,7 @@
         <div class="flex items-center justify-center gap-2.5 mb-3">
           <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shadow-sm">👑</span>
           <div class="text-left leading-tight">
-            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Vice President Selesai</div>
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700">Informasi dari CEO</div>
             <h2 class="text-xl font-black text-slate-900">Tawaran Direksi!</h2>
           </div>
         </div>
@@ -779,15 +773,72 @@
     };
 
     const QUOTES = {
-      "GAGAL CUTI": "Tiket sudah dibeli, tapi bos bilang: 'Lagi ramai banget nih.'",
-      "DIPANGGIL BOS": "Chat paling menyeramkan: 'Bisa ke ruangan saya sebentar?'",
-      "MULES": "Selalu menyerang di momen paling tidak tepat: saat presentasi.",
-      "BELI KOPI JAGO": "Begitu gerobak Kopi Jago lewat, langsung kompak satu divisi!",
-      "BELI KOPI STORIA": "Kerjaan nggak jalan sebelum Kopi Storia mendarat di meja.",
-      "LAPTOP NGEHANG": "Not Responding tepat sebelum file sempat di-Ctrl+S!",
-      "MEETING BOD": "Slide 50 halaman, yang dibahas cuma halaman terakhir.",
-      "MEETING SAMA CEO": "Senyum tenang di luar, jantung dag-dig-dug di dalam."
+      "GAGAL CUTI": "Istirahat yang tertunda bukan berarti hilang. Jadwalkan ulang, kamu tetap berhak bahagia!",
+      "DIPANGGIL BOS": "Dipanggil bos itu tanda kamu dipercaya. Tarik napas dalam, masuk dengan kepala tegak!",
+      "MULES": "Tubuhmu sedang mengingatkan: kerja keras itu hebat, tapi jangan lupa jaga kesehatan ya.",
+      "DIAJAK KE WARNA": "Rehat sejenak bareng teman bikin pikiran segar lagi. Yang penting tetap tahu batas waktu!",
+      "BELI KOPI JAGO": "Secangkir kopi memang bisa menyegarkan mata, tapi semangatmu sendiri yang bikin karya jadi nyata.",
+      "BELI KOPI STORIA": "Menikmati jeda kecil itu perlu. Habis ngopi, fokusmu pasti kembali tajam!",
+      "KEBELET BUANG AIR": "Jangan pernah menahan hal yang penting demi terburu-buru. Selesaikan satu per satu dengan tenang.",
+      "KEYBOARD RUSAK": "Alat bisa saja error, tapi profesionalitas dan ketenanganmu adalah aset terbaikmu.",
+      "LAPTOP NGEHANG": "Sama seperti laptop, pikiran yang kepenuhan butuh di-restart sebentar. Tenang, semua bisa diulang dengan lebih baik.",
+      "BIKIN IOM": "Tulisan yang rapi mencerminkan pikiran yang jernih. Kamu sudah di jalur yang tepat!",
+      "BIKIN MOM": "Mencatat hal kecil hari ini menyelamatkan banyak masalah di hari esok. Kerja bagus!",
+      "MAIN INSTAGRAM": "Scroll sebentar boleh, tapi jangan sampai mimpi besarmu kalah oleh layar kecil.",
+      "MAIN TIKTOK": "Hiburan itu perlu sebagai penyegar, lalu kembali lagi menaklukkan targetmu hari ini!",
+      "NITIP JAJANAN": "Berbagi kebaikan kecil lewat titipan makan bikin suasana tim makin hangat dan akrab.",
+      "FOTO SELFIE": "Apresiasi dirimu hari ini! Kamu sudah berjuang hebat sampai titik ini.",
+      "NGEWAR TIKET KONSER": "Punya hal yang ditunggu-tunggu bikin kerja terasa lebih ringan. Semangat menabung dan berkarya!",
+      "CHECK OUT SHOPEE": "Hadiah kecil untuk diri sendiri itu wajar, asal tetap bijak dan sesuai rencana.",
+      "SEBAT": "Kadang yang kamu butuhkan cuma lima menit udara segar untuk menemukan solusi baru.",
+      "CURHAT": "Berbagi cerita bukan tanda lemah, itu cara hatimu melepas beban agar besok lebih kuat.",
+      "GALAU": "Perasaan naik turun itu manusiawi. Pelan-pelan saja, badai pasti berlalu.",
+      "BELI ROTI KE MR. YOS": "Jangan biarkan perut kosong mengambil alih fokusmu. Isi energi dulu, lanjut berjuang!",
+      "MEETING DI GRAHA": "Setiap langkah jauh yang kamu tempuh hari ini sedang membentuk jam terbang terbaikmu.",
+      "MEETING DI RUANG STUDIO": "Ide besar sering lahir dari diskusi terbuka. Berani bicara dan dengarkan dengan hati.",
+      "MEETING DI B2 01": "Ruang meeting boleh terasa menegangkan, tapi kesiapanmu jauh lebih besar dari rasa gugupmu.",
+      "MEETING DI B2 02": "Jadikan setiap evaluasi sebagai tangga naik level, bukan tembok penghalang.",
+      "MEETING DI B1": "Konsistensi hadir dan memberi yang terbaik selalu meninggalkan kesan yang baik.",
+      "MEETING DI CARDIG": "Perpindahan tempat adalah pengingat bahwa kariermu sedang bergerak maju.",
+      "PRESENTASI": "Kamu paling menguasai hasil kerjamu sendiri. Sampaikan dengan percaya diri!",
+      "MEETING SAMA MANAGER": "Diskusi dua arah dengan atasan adalah jalan pintas terbaik menuju pemahaman yang selaras.",
+      "BIKIN REPORT": "Data yang jujur dan rapi adalah bahasa kepercayaan seorang profesional.",
+      "MASUK ANGIN": "Jangan paksakan diri saat badan mulai lelah. Kesehatan adalah investasi paling berharga.",
+      "COACHING TIM": "Membantu orang lain bertumbuh adalah cara paling mulia untuk ikut naik kelas.",
+      "BIKIN LAPORAN": "Langkah kecil yang selesai hari ini jauh lebih berarti daripada rencana besar yang tertunda.",
+      "NGANTUK": "Rasa lelah adalah bukti kamu sudah berusaha keras. Segarkan diri, lalu lanjutkan lagi!",
+      "CEK KPI TIM": "Angka itu penting sebagai arah, tapi tetap lihat usaha dan proses di baliknya.",
+      "BIKIN ROADMAP": "Memiliki peta jalan yang jelas membuat tim melangkah lebih yakin dan terarah.",
+      "MEETING RAKER": "Perencanaan matang hari ini adalah kunci ketenangan di bulan-bulan berikutnya.",
+      "APPROVAL ODOO": "Ketelitianmu hari ini mencegah kerumitan di kemudian hari. Terus jaga standar baikmu!",
+      "APPROVAL IOM": "Keputusan yang tepat datang dari membaca detail dengan sabar dan bijaksana.",
+      "DIPANGGIL BOD": "Berada di ruangan para pengambil keputusan adalah bukti bahwa kontribusimu terlihat.",
+      "DIPANGGIL GENERAL MANAGER": "Kepercayaan pimpinan dibangun dari integritas kecil yang kamu jaga setiap hari.",
+      "APPROVAL CUTI": "Pemimpin yang hebat tahu kapan harus mendorong target dan kapan memberi ruang istirahat.",
+      "EVALUASI TIM": "Evaluasi terbaik bukan untuk menyalahkan, tapi untuk membuat semua orang jadi lebih kuat.",
+      "KUNJUNGAN KE BRANCH": "Melihat langsung ke lapangan membuka wawasan yang tidak pernah ada di layar laptop.",
+      "EVALUASI MANAGER": "Menguatkan seorang pemimpin berarti menguatkan seluruh tim di belakangnya.",
+      "EVALUASI GENERAL MANAGER": "Makin tinggi jabatan, makin besar ketenangan dan kebijaksanaan yang dibutuhkan.",
+      "IKUT PERESMIAN BRANCH": "Setiap pencapaian baru layak dirayakan. Nikmati buah dari kerja keras panjangmu!",
+      "MEETING BOD": "Tetap tenang dan berpijak pada data. Suaramu penting untuk masa depan perusahaan.",
+      "PANGGIL SEMUA MANAGER": "Menyatukan banyak kepala dalam satu visi adalah seni kepemimpinan yang luar biasa.",
+      "PANGGIL SEMUA GENERAL MANAGER": "Kolaborasi tingkat puncak lahir dari rasa saling menghormati dan tujuan bersama.",
+      "RAKER TAHUNAN": "Lihat seberapa jauh kamu sudah melangkah tahun ini. Banggalah pada prosesmu!",
+      "MEETING CALON VENDOR": "Kerja sama terbaik dimulai dari komunikasi yang jujur dan saling menguntungkan.",
+      "MEETING VENDOR": "Menjaga hubungan baik dengan mitra adalah kunci kelancaran operasional jangka panjang.",
+      "KETEMU CALON CLIENT": "Kesan pertama yang tulus membuka pintu peluang yang tak terduga.",
+      "MEETING CLIENT": "Mendengarkan kebutuhan klien dengan empati adalah rahasia kepercayaan jangka panjang.",
+      "PERESMIAN CABANG": "Mimpi yang dulu ditulis di kertas kini benar-benar berdiri nyata. Terus melaju!",
+      "RAKER SEMESTERAN": "Berhenti sejenak untuk menilai arah adalah cara tercepat untuk sampai di tujuan.",
+      "APPROVAL DOKUMEN": "Tanda tanganmu membawa tanggung jawab besar. Pastikan semua sudah jelas dan benar.",
+      "MEETING SAMA CEO": "Jadilah dirimu sendiri yang siap belajar. Setiap percakapan dengan pemimpin adalah ilmu berharga."
     };
+
+    const FALLBACK_QUOTES = [
+      "Setiap rintangan hari ini adalah latihan untuk membuatmu lebih tangguh besok.",
+      "Gagal sekali bukan berarti kalah. Tarik napas, evaluasi, dan coba lagi!",
+      "Tetap semangat ya! Proses baik tidak akan pernah mengkhianati hasil."
+    ];
 
     function getCurrentObstaclePool() {
       if (isDirectorMode) return OBSTACLES_BY_LEVEL.direktur;
@@ -803,7 +854,7 @@
         label,
         color: pal.color,
         dark: pal.dark,
-        quote: QUOTES[label] || "Drama kantor memang nggak ada habisnya, tetap semangat ya!"
+        quote: QUOTES[label] || FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)]
       };
     }
 
@@ -845,6 +896,8 @@
     let finishLineX = null;
     let pkwttAnnounced = false;
     let careerCoinSpawned = new Set();
+    let coinStageTimers = {};
+    let lastCoinStageKey = null;
 
     const COIN_LABELS = ["THR", "BONUS TAHUNAN", "BISA CUTI"];
 
@@ -936,6 +989,8 @@
       finishLineX = null;
       pkwttAnnounced = false;
       careerCoinSpawned = new Set();
+      coinStageTimers = {};
+      lastCoinStageKey = null;
       scrollSpeed = CAREER_LEVELS[0].speed;
       pipes = [];
       coins = [];
@@ -958,10 +1013,6 @@
     }
 
     function continueGame() {
-      if (isCeoMode) {
-        startCeoMode();
-        return;
-      }
       sfx.init();
       pipes = pipes.filter((p) => p.x > bird.x + 220);
       coins = coins.filter((c) => c.x > bird.x + 120);
@@ -1107,6 +1158,22 @@
       sfx.stopBGM();
       sfx.hit();
 
+      // Terapkan penalti tabrakan sesuai level karier
+      if (isCeoMode) {
+        ceoCoins = Math.max(0, ceoCoins - 3);
+      } else if (isDirectorMode) {
+        directorElapsed = Math.max(0, directorElapsed - 5);
+        finishLineX = null;
+      } else if (isVpMode) {
+        vpElapsed = Math.max(0, vpElapsed - 5);
+        finishLineX = null;
+      } else if (careerIndex >= 3) {
+        // Manager (3) ke atas (General Manager, Vice President)
+        const minLevelTime = CAREER_LEVELS[careerIndex].minTime;
+        elapsedTime = Math.max(minLevelTime, elapsedTime - 5);
+      }
+      updateHUD();
+
       const fl = document.getElementById("flashOverlay");
       fl.classList.remove("hit-flash");
       void fl.offsetWidth;
@@ -1132,10 +1199,6 @@
         document.getElementById("hitObstacleQuote").textContent = `"${safe.quote}"`;
       }
 
-      document.getElementById("finalTime").textContent = formatTime(elapsedTime);
-      document.getElementById("finalLevel").textContent = isCeoMode
-        ? `💰 Calon CEO (${ceoCoins}/${CEO_COIN_TARGET})`
-        : (isDirectorMode ? "👑 Direktur" : `${CAREER_LEVELS[careerIndex].icon} ${CAREER_LEVELS[careerIndex].title}`);
       document.getElementById("gameOverScreen").classList.remove("hidden");
     }
 
@@ -1293,10 +1356,11 @@
           passed: false,
           obs
         });
-        pipeTimer = (minGapX + pipeW) / Math.max(1, scrollSpeed);
+        pipeTimer = Math.max(1.1, (pipeW + minGapX) / scrollSpeed);
       }
 
-      // Koin emas muncul 1 kali di tiap level karier mulai Senior Staff s/d Direktur (dan rutin di mode CEO)
+      // Koin emas muncul 1 kali secara acak di tiap level karier mulai Senior Staff s/d Direktur (dan rutin di mode CEO)
+      // Koin emas muncul 1 kali secara acak di tiap level karier mulai Senior Staff s/d Direktur (dan uang di mode CEO)
       if (isCeoMode) {
         coinTimer -= dt;
         if (coinTimer <= 0) {
@@ -1305,8 +1369,7 @@
           const cy = lastPipe
             ? lastPipe.topH + lastPipe.gap * 0.5
             : 150 + Math.random() * Math.max(120, height - groundH - 280);
-          const label = COIN_LABELS[Math.floor(Math.random() * COIN_LABELS.length)];
-          coins.push({ x: cx, y: cy, r: 15, phase: Math.random() * Math.PI * 2, collected: false, label });
+          coins.push({ x: cx, y: cy, r: 15, phase: Math.random() * Math.PI * 2, collected: false, label: null, isMoney: true });
           coinTimer = 0.55 + Math.random() * 0.35;
         }
       } else {
@@ -1315,8 +1378,18 @@
           : (careerIndex >= 1 ? `career_${careerIndex}` : null);
 
         if (coinStageKey && !careerCoinSpawned.has(coinStageKey)) {
-          coinTimer -= dt;
-          if (coinTimer <= 0) {
+          if (lastCoinStageKey !== coinStageKey) {
+            lastCoinStageKey = coinStageKey;
+            const stageDur = isDirectorMode
+              ? DIRECTOR_DURATION
+              : (CAREER_LEVELS[careerIndex + 1]
+                ? CAREER_LEVELS[careerIndex + 1].minTime - CAREER_LEVELS[careerIndex].minTime
+                : 60);
+            // Muncul acak antara 20% sampai 80% durasi level
+            coinStageTimers[coinStageKey] = stageDur * (0.2 + Math.random() * 0.6);
+          }
+          coinStageTimers[coinStageKey] -= dt;
+          if (coinStageTimers[coinStageKey] <= 0) {
             const lastPipe = pipes[pipes.length - 1];
             const cx = lastPipe ? lastPipe.x + lastPipe.w * 0.5 : width + 40;
             const cy = lastPipe
@@ -1342,7 +1415,7 @@
         if (!p.passed && p.x + p.w < bird.x) {
           p.passed = true;
           score += 1;
-          if (!isCeoMode && !pkwttAnnounced && score >= 100) {
+          if (!isCeoMode && !pkwttAnnounced && score >= 80) {
             pkwttAnnounced = true;
             sfx.promo();
             showPromoToast("Selamat kamu diangkat menjadi PKWTT oleh HR!");
@@ -1470,13 +1543,6 @@
       ctx.moveTo(0, height - groundH);
       ctx.lineTo(width, height - groundH);
       ctx.stroke();
-
-      const tOff = bgScroll % 64;
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
-      for (let x = -64; x < width + 64; x += 64) {
-        ctx.fillRect(x - tOff, height - groundH + 26, 30, 8);
-        ctx.fillRect(x - tOff + 32, height - groundH + 46, 26, 8);
-      }
     }
 
     function drawPipeLabel(p, text, centerY) {
@@ -1528,10 +1594,12 @@
       ctx.fillRect(p.x - 5, botY, p.w + 10, 20);
       ctx.strokeRect(p.x - 5, botY, p.w + 10, 20);
 
-      // Label Rintangan (disembunyikan pada Mode CEO)
+      // Label Rintangan (selalu muncul di kedua pipa dengan posisi adaptif, kecuali Mode CEO)
       if (!isCeoMode) {
-        if (p.topH >= 80) drawPipeLabel(p, p.obs.label, p.topH - 52);
-        if (botH >= 80) drawPipeLabel(p, p.obs.label, botY + 52);
+        const topLabelY = Math.max(30, p.topH - 52);
+        const botLabelY = Math.min(height - groundH - 30, botY + 52);
+        drawPipeLabel(p, p.obs.label, topLabelY);
+        drawPipeLabel(p, p.obs.label, botLabelY);
       }
     }
 
@@ -1668,17 +1736,15 @@
       ctx.arc(7.6, -4.4, 0.7, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pipi merona oval imut
-      ctx.fillStyle = "rgba(251,113,133,0.55)";
+      // Pipi merona & senyum ceria
+      ctx.fillStyle = "rgba(251, 113, 133, 0.55)";
       ctx.beginPath();
-      ctx.ellipse(4.5, -1.5, 3.6, 2.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(4.5, -1.2, 3.8, 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
-
-      // Senyum mungil ceria
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(9.5, -1.5, 2.6, 0.15, Math.PI * 0.85);
+      ctx.arc(8.5, -1.2, 3.5, 0.2, Math.PI * 0.85);
       ctx.stroke();
 
       ctx.restore();
@@ -1686,39 +1752,61 @@
 
     function draw() {
       drawBackground();
-      drawFinishLine();
       pipes.forEach(drawPipe);
+      drawFinishLine();
 
-      // Koin emas
+      // Koin emas (atau uang modal di mode CEO)
       coins.forEach(c => {
         ctx.save();
         ctx.translate(c.x, c.y + Math.sin(c.phase) * 4);
-        ctx.fillStyle = "#facc15";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, c.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Kilau kecil di koin tanpa logo dolar
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath();
-        ctx.ellipse(-4.5, -4.5, 3.2, 1.8, -0.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Variasi tulisan bonus di atas koin
-        if (c.label) {
-          ctx.font = "900 10px 'Plus Jakarta Sans', sans-serif";
-          const tw = ctx.measureText(c.label).width + 12;
-          ctx.fillStyle = "#0f172a";
+        if (c.isMoney) {
+          // Lembar uang modal hijau untuk mode Calon CEO
+          ctx.fillStyle = "#22c55e";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.roundRect(-tw / 2, -c.r - 22, tw, 16, 6);
+          ctx.roundRect(-18, -11, 36, 22, 5);
           ctx.fill();
-          ctx.fillStyle = "#fde047";
+          ctx.stroke();
+
+          ctx.fillStyle = "#dcfce7";
+          ctx.beginPath();
+          ctx.roundRect(-13, -7, 26, 14, 3);
+          ctx.fill();
+
+          ctx.fillStyle = "#14532d";
+          ctx.font = "900 13px 'Plus Jakarta Sans', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(c.label, 0, -c.r - 14);
+          ctx.fillText("$", 0, 1);
+        } else {
+          ctx.fillStyle = "#facc15";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Kilau kecil di koin tanpa logo dolar
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.ellipse(-4.5, -4.5, 3.2, 1.8, -0.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Variasi tulisan bonus di atas koin
+          if (c.label) {
+            ctx.font = "900 10px 'Plus Jakarta Sans', sans-serif";
+            const tw = ctx.measureText(c.label).width + 12;
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.roundRect(-tw / 2, -c.r - 22, tw, 16, 6);
+            ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(c.label, 0, -c.r - 14);
+          }
         }
         ctx.restore();
       });
